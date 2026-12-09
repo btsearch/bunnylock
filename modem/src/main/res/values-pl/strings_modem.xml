@@ -114,6 +114,8 @@
     <string name="modem_note_legacy_lock_mode">Telefon nadal woli LTE i 5G. Ustaw tryb sieci na Tylko 2G lub Tylko 3G, aby zostać na tej komórce.</string>
     <string name="modem_qc_lte_needs_pci">Blokada LTE na Qualcommie wymaga co najmniej jednego PCI. Podaj kilka, żeby dopuścić grupę sektorów.</string>
     <string name="modem_note_mtk_one_pci">MediaTek blokuje tylko jedno PCI, więc użyto PCI %1$d.</string>
+    <string name="modem_note_pixel_one_pci">Dla %1$s modem blokuje tylko jedno PCI, więc użyto PCI %2$d.</string>
+    <string name="cell_hint_pixel_nv">Używa ustawień modemu, w których mieści się jeden kanał i jedno PCI dla LTE oraz tyle samo dla NR. PCI jest opcjonalne, a modem uruchamia się ponownie, żeby zastosować blokadę. Blokada obejmuje obie karty SIM, więc druga karta SIM może stracić zasięg.</string>
     <string name="modem_unknown_earfcn">EARFCN %1$d nie należy do żadnego znanego pasma LTE.</string>
     <string name="modem_unknown_nr_arfcn">ARFCN %1$d nie należy do żadnego znanego pasma NR.</string>
     <string name="modem_note_band_only">RIL tego telefonu nie przyjmuje blokad kanałów, więc zablokowano tylko pasmo (%1$s).</string>

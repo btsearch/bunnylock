@@ -114,6 +114,8 @@
     <string name="modem_note_legacy_lock_mode">Telefon hâlâ LTE ve 5G ağlarını tercih ediyor. Bu hücrede kalmak için ağ modunu Yalnızca 2G veya Yalnızca 3G yapın.</string>
     <string name="modem_qc_lte_needs_pci">Qualcomm LTE kilidi için en az bir PCI gerekir. Birden fazla sektöre izin vermek için birden fazla PCI girebilirsiniz.</string>
     <string name="modem_note_mtk_one_pci">MediaTek yalnızca tek bir PCI\'ye kilitlenebildiğinden sadece PCI %1$d kullanıldı.</string>
+    <string name="modem_note_pixel_one_pci">Modem %1$s için yalnızca tek bir PCI\'ye kilitlenebildiğinden sadece PCI %2$d kullanıldı.</string>
+    <string name="cell_hint_pixel_nv">Modemin kendi ayarlarını kullanır. Bu ayarlar LTE için bir kanal ve bir PCI, NR için de bir kanal ve bir PCI tutar. PCI belirtmek isteğe bağlıdır ve kilidin uygulanması için modem yeniden başlatılır. Kilit her iki SIM kartı için de geçerlidir, bu yüzden diğer SIM kartı sinyalini kaybedebilir.</string>
     <string name="modem_unknown_earfcn">EARFCN %1$d, bilinen hiçbir LTE bandında bulunmuyor.</string>
     <string name="modem_unknown_nr_arfcn">ARFCN %1$d, bilinen hiçbir NR bandında bulunmuyor.</string>
     <string name="modem_note_band_only">Bu telefonun RIL\'i kanal kilitlerini kabul etmiyor. Bu nedenle yalnızca bant (%1$s) kilitlendi.</string>

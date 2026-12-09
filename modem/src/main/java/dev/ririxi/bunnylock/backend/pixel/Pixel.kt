@@ -1,26 +1,49 @@
 package dev.ririxi.bunnylock.backend.pixel
 
 import dev.ririxi.bunnylock.core.Bands
+import dev.ririxi.bunnylock.modem.R
+import dev.ririxi.bunnylock.modem.Text
 import dev.ririxi.bunnylock.root.At
+import dev.ririxi.bunnylock.root.Failure
 import dev.ririxi.bunnylock.root.LittleEndian
 import dev.ririxi.bunnylock.root.Reader
+import dev.ririxi.bunnylock.root.toTextJson
 import dev.ririxi.bunnylock.root.unhex
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Tensor (Shannon modem) band locking via the NV items Google's ACTS power tests use.
- * Changes apply after a radio restart.
+ * Tensor (Shannon modem) band locking via the NV items Google's ACTS power tests use, and cell locking via the modem's fixed EARFCN, ARFCN and PCI items.
+ * Band changes apply after a radio restart, and cell locks after a modem reset.
  */
 object Pixel {
     const val NODE = "/dev/umts_router"
 
-    private const val LTE_ENABLE = "!SAEL3.Manual.Band.Select Enb/ Dis"
-    private const val LTE_BITMAP = "!SAEL3.Manual.Enabled.RFBands.BitMap"
+    // Each SIM has its own 5G band list, but this switch looks shared.
     private const val NR_ENABLE = "!NRRRC.SIM_BASED_BAND_LIST_SUPPORT"
-    private const val NR_LIST = "!NRRRC.SIM_OPERATOR_BAND_LIST"
+
+    private const val LTE_FIXED_ONLY = "!LTEL3.Use Only Fixed Earfcn List"
+    private const val LTE_FIXED_EARFCNS = "!LTEL3.Fixed Earfcn List"
+    private const val LTE_FIXED_PCI = "!LTEL3.Fixed PCI"
+    private const val NR_FIXED_ARFCN = "!NRRRC.NR_FIXED_ARFCN"
+    private const val NR_FIXED_SCS = "!NRRRC.NR_FIXED_SCS"
+    private const val NR_FIXED_PCI = "!NRRRM.NR_FIXED_PCID"
+    private const val NR_SKIP_SCELL_MR = "!NRRRM.NR_FIXED_ARFCN_PCID_SKIP_SCELL_MR"
+
+    private const val LTE_FIXED_EARFCN_SLOTS = 10
+
+    // Unused slots read as zero, and other tools fill them with 0xFFFF or 0xFFFFFFFF.
+    private val UNUSED_EARFCN_SLOT_VALUES = setOf(0L, 0xFFFFL, 0xFFFFFFFFL)
+    private const val LTE_PCI_OFF = 0xFFFF
+    private const val NR_PCI_OFF = 0xFFFFFFFFL
+    private const val NR_ANY_SCS = 0xFF.toByte()
 
     private const val NV_TIMEOUT_MS = 5000
+    private const val RESET_TIMEOUT_MS = 5000
+    private const val RESET_SETTLE_MS = 3000L
+    private const val RESET_WAIT_MS = 30_000L
+    private const val PROBE_TIMEOUT_MS = 1000
+    private const val PROBE_INTERVAL_MS = 1000L
 
     // The LTE band mask is stored as four NV entries of eight bytes each.
     private const val LTE_BITMAP_ENTRIES = 4
@@ -31,9 +54,20 @@ object Pixel {
 
     private fun nrModeItem(sim: Int) = if (sim == 2) "DS.NR.CONFIG.MODE" else "NR.CONFIG.MODE"
 
+    private fun lteEnableItem(sim: Int) = if (sim == 2) "!DS_SAEL3.Manual.Band.Select Enb/ Dis" else "!SAEL3.Manual.Band.Select Enb/ Dis"
+
+    private fun lteBitmapItem(sim: Int) = if (sim == 2) "!DS_SAEL3.Manual.Enabled.RFBands.BitMap" else "!SAEL3.Manual.Enabled.RFBands.BitMap"
+
+    private fun nrListItem(sim: Int) = if (sim == 2) "!NRRRC.SIM_OPERATOR_BAND_LIST_DS" else "!NRRRC.SIM_OPERATOR_BAND_LIST"
+
     /** index -> hex string without separators. */
     fun getNv(name: String): Map<Int, String> {
-        val reply = At.send(NODE, "AT+GOOGGETNV=\"$name\"", NV_TIMEOUT_MS)
+        val command = "AT+GOOGGETNV=\"$name\""
+        val reply = At.send(NODE, command, NV_TIMEOUT_MS)
+        if ("Invalid NV id or NV name" in reply) throw MissingNvItem(name)
+        val lines = reply.lines()
+        if (lines.any { it == "ERROR" || it.startsWith("+CME ERROR") }) throw RefusedNvRead(command, lines.joinToString(" "))
+        At.requireOk(command, reply)
         // Each entry reads "<name>",<index>,"<hex bytes>", with the bytes separated by commas or spaces.
         val entry = Regex("\"" + Regex.escape(name) + "\",\\s*(\\d+),\\s*\"([^\"]*)\"")
         return entry.findAll(reply).associate { match ->
@@ -56,52 +90,162 @@ object Pixel {
     fun state(sim: Int): JSONObject {
         val out = JSONObject()
         runCatching {
-            val enabled = nvFlag(LTE_ENABLE)
+            val enabled = nvFlag(lteEnableItem(sim))
             val mask = ByteArray(LTE_MASK_BYTES)
-            for ((index, hexBytes) in getNv(LTE_BITMAP)) {
+            for ((index, hexBytes) in getNv(lteBitmapItem(sim))) {
                 val byteCount = minOf(LTE_BITMAP_ENTRY_BYTES, hexBytes.length / 2)
                 if (index in 0 until LTE_BITMAP_ENTRIES) hexBytes.unhex().copyInto(mask, index * LTE_BITMAP_ENTRY_BYTES, 0, byteCount)
             }
             out.put("lteLocked", enabled).put("lte", JSONArray(Bands.fromMask(mask)))
-        }.onFailure { out.put("lteError", it.message) }
+        }.onFailure { out.put("lteError", it.toTextJson()) }
         runCatching {
-            val enabled = nvFlag(NR_ENABLE)
-            // Each slot holds one band number as a little-endian u16, and 0 marks an unused slot.
-            val bands =
-                getNv(NR_LIST).toSortedMap().values.mapNotNull { hexBytes ->
-                    if (hexBytes.length < 4) null else Reader(hexBytes.unhex()).u16().takeIf { it != 0 }
-                }
-            out.put("nrLocked", enabled).put("nr", JSONArray(bands)).put("nrSlots", getNv(NR_LIST).size)
-        }.onFailure { out.put("nrError", it.message) }
+            out.put("nrSwitch", nvFlag(NR_ENABLE)).put("nr", JSONArray(nrSlots(sim).filter { it != 0 }))
+        }.onFailure { out.put("nrError", it.toTextJson()) }
         runCatching {
             getNv(nrModeItem(sim))[0]?.let { out.put("nrMode", it) }
+        }
+        // A modem that refuses the read is taken not to have the settings. One that doesn't answer may still be resetting.
+        runCatching { out.put("cellLock", cellLock()) }.onFailure {
+            out.put(if (it is MissingNvItem || it is RefusedNvRead) "cellLockMissing" else "cellLockError", it.toTextJson())
         }
         return out
     }
 
+    private class MissingNvItem(
+        name: String,
+    ) : Exception("The modem has no $name setting")
+
+    private class RefusedNvRead(
+        command: String,
+        reply: String,
+    ) : Failure(Text(R.string.at_not_accepted, command, reply))
+
+    private fun nvNumber(name: String): Long {
+        val hexBytes = getNv(name)[0] ?: throw MissingNvItem(name)
+        return littleEndian(hexBytes)
+    }
+
+    // The items are 1, 2 or 4 bytes wide.
+    private fun littleEndian(hexBytes: String): Long = hexBytes.unhex().foldIndexed(0L) { index, value, byte -> value or ((byte.toLong() and 0xFF) shl (8 * index)) }
+
+    fun cellLock(): JSONObject {
+        val earfcns =
+            if (nvNumber(LTE_FIXED_ONLY) == 0L) {
+                emptyList()
+            } else {
+                getNv(LTE_FIXED_EARFCNS).toSortedMap().values.map(::littleEndian).filter { it !in UNUSED_EARFCN_SLOT_VALUES }
+            }
+        val ltePci = nvNumber(LTE_FIXED_PCI).takeIf { it != LTE_PCI_OFF.toLong() }
+        val nrArfcn = nvNumber(NR_FIXED_ARFCN).takeIf { it != 0L }
+        val nrPci = nvNumber(NR_FIXED_PCI).takeIf { it != NR_PCI_OFF }
+        return JSONObject()
+            .put("lteEarfcns", JSONArray(earfcns))
+            .putOpt("ltePci", ltePci)
+            .putOpt("nrArfcn", nrArfcn)
+            .putOpt("nrPci", nrPci)
+    }
+
+    // A network left out is unlocked. The modem only reads these settings when it starts, so it's reset afterwards.
+    fun setCellLock(
+        lteEarfcns: List<Int>,
+        ltePci: Int?,
+        nrArfcn: Int?,
+        nrPci: Int?,
+    ): JSONObject {
+        // Nothing is written on a modem that can't be reset to apply it.
+        At.ok(NODE, "AT+GOOGCPRESET?", NV_TIMEOUT_MS)
+        // The modem rejects the whole list if an unused slot holds anything but zero, so the list is switched off while it's rewritten.
+        setNv(LTE_FIXED_ONLY, 0, byteArrayOf(0))
+        for (slot in 0 until LTE_FIXED_EARFCN_SLOTS) setNv(LTE_FIXED_EARFCNS, slot, LittleEndian.u32(lteEarfcns.getOrNull(slot)?.toLong() ?: 0L))
+        setNv(LTE_FIXED_PCI, 0, LittleEndian.u16(ltePci ?: LTE_PCI_OFF))
+        setNv(NR_FIXED_ARFCN, 0, LittleEndian.u32(nrArfcn?.toLong() ?: 0L))
+        setNv(NR_FIXED_SCS, 0, byteArrayOf(NR_ANY_SCS))
+        setNv(NR_FIXED_PCI, 0, LittleEndian.u32(nrPci?.toLong() ?: NR_PCI_OFF))
+        setNv(NR_SKIP_SCELL_MR, 0, byteArrayOf(0))
+        if (lteEarfcns.isNotEmpty()) setNv(LTE_FIXED_ONLY, 0, byteArrayOf(1))
+        At.ok(NODE, "AT+GOOGCPRESET", RESET_TIMEOUT_MS)
+        return JSONObject().put("modemBack", awaitModem())
+    }
+
+    private fun awaitModem(): Boolean {
+        // The modem can still answer for a moment before it goes down.
+        Thread.sleep(RESET_SETTLE_MS)
+        val deadline = System.currentTimeMillis() + RESET_WAIT_MS
+        while (System.currentTimeMillis() < deadline) {
+            if (runCatching { At.ok(NODE, "AT", PROBE_TIMEOUT_MS) }.isSuccess) return true
+            Thread.sleep(PROBE_INTERVAL_MS)
+        }
+        return false
+    }
+
     /** An empty list turns the lock off and leaves the stored bitmap as it is. */
-    fun setLte(bands: List<Int>): JSONObject {
+    fun setLte(
+        sim: Int,
+        bands: List<Int>,
+    ): JSONObject {
         if (bands.isEmpty()) {
-            setNv(LTE_ENABLE, 0, byteArrayOf(0))
+            setNv(lteEnableItem(sim), 0, byteArrayOf(0))
         } else {
             val mask = Bands.toMask(bands, LTE_MASK_BYTES)
             for (index in 0 until LTE_BITMAP_ENTRIES) {
                 val start = index * LTE_BITMAP_ENTRY_BYTES
-                setNv(LTE_BITMAP, index, mask.copyOfRange(start, start + LTE_BITMAP_ENTRY_BYTES))
+                setNv(lteBitmapItem(sim), index, mask.copyOfRange(start, start + LTE_BITMAP_ENTRY_BYTES))
             }
-            setNv(LTE_ENABLE, 0, byteArrayOf(1))
+            setNv(lteEnableItem(sim), 0, byteArrayOf(1))
         }
         return JSONObject().put("lte", JSONArray(bands))
     }
 
-    /** An empty list turns the lock off and leaves the stored band list as it is. */
-    fun setNr(bands: List<Int>): JSONObject {
+    // Each slot holds one band number as a little-endian u16, and 0 marks an unused slot.
+    private fun nrSlots(sim: Int): List<Int> =
+        getNv(nrListItem(sim)).toSortedMap().values.map { hexBytes -> if (hexBytes.length < 4) 0 else Reader(hexBytes.unhex()).u16() }
+
+    private fun nrLimited(slots: List<Int>) = slots.any { it != 0 } && !slots.containsAll(Bands.NR)
+
+    private fun requireRoom(
+        sim: Int,
+        slots: List<Int>,
+        bands: List<Int>,
+    ) {
+        if (bands.size > slots.size) error("${nrListItem(sim)} holds ${slots.size} bands, not ${bands.size}")
+    }
+
+    // Slots past the end of the new list are zeroed, so bands from a longer earlier list don't stay in.
+    private fun writeNrList(
+        sim: Int,
+        slots: List<Int>,
+        bands: List<Int>,
+    ) {
+        for ((slot, band) in slots.withIndex()) {
+            val wanted = bands.getOrNull(slot) ?: 0
+            if (band != wanted) setNv(nrListItem(sim), slot, LittleEndian.u16(wanted))
+        }
+    }
+
+    // An empty list unlocks this SIM. While the switch is on, a SIM that isn't locked gets a list of every band, so it stays
+    // free whether the modem reads an empty list as no limit or as no bands. The switch goes on last when locking, and
+    // everything is checked to fit first, so a write that stops halfway is less likely to leave a SIM held to a half-written list.
+    fun setNr(
+        sim: Int,
+        bands: List<Int>,
+    ): JSONObject {
+        val slots = nrSlots(sim)
+        val otherSim = if (sim == 2) 1 else 2
+        val otherSlots =
+            try {
+                nrSlots(otherSim)
+            } catch (_: MissingNvItem) {
+                null
+            }
+        requireRoom(sim, slots, bands)
+        requireRoom(sim, slots, Bands.NR)
+        otherSlots?.let { requireRoom(otherSim, it, Bands.NR) }
+        val otherLocked = otherSlots !== null && nvFlag(NR_ENABLE) && nrLimited(otherSlots)
         if (bands.isEmpty()) {
-            setNv(NR_ENABLE, 0, byteArrayOf(0))
+            if (otherLocked) writeNrList(sim, slots, Bands.NR) else setNv(NR_ENABLE, 0, byteArrayOf(0))
         } else {
-            // Slots past the end of the new list are zeroed, so bands from a longer earlier list don't stay in.
-            val slotCount = maxOf(getNv(NR_LIST).size, bands.size)
-            for (slot in 0 until slotCount) setNv(NR_LIST, slot, LittleEndian.u16(bands.getOrNull(slot) ?: 0))
+            if (otherSlots !== null && !otherLocked) writeNrList(otherSim, otherSlots, Bands.NR)
+            writeNrList(sim, slots, bands)
             setNv(NR_ENABLE, 0, byteArrayOf(1))
         }
         return JSONObject().put("nr", JSONArray(bands))

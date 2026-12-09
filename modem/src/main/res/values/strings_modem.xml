@@ -114,6 +114,8 @@
     <string name="modem_note_legacy_lock_mode">The phone still prefers LTE and 5G. Set the network mode to 2G only or 3G only to stay on this cell.</string>
     <string name="modem_qc_lte_needs_pci">The Qualcomm LTE lock needs at least one PCI. List several to allow a group of sectors.</string>
     <string name="modem_note_mtk_one_pci">MediaTek locks to one PCI, so only PCI %1$d was used.</string>
+    <string name="modem_note_pixel_one_pci">The modem locks %1$s to one PCI, so only PCI %2$d was used.</string>
+    <string name="cell_hint_pixel_nv">Uses the modem\'s own settings, which hold one channel and one PCI each for LTE and NR. The PCI is optional, and the modem reboots to apply the lock. The lock covers both SIMs, so the other SIM can lose signal.</string>
     <string name="modem_unknown_earfcn">EARFCN %1$d isn\'t in any known LTE band.</string>
     <string name="modem_unknown_nr_arfcn">ARFCN %1$d isn\'t in any known NR band.</string>
     <string name="modem_note_band_only">This phone\'s RIL doesn\'t accept channel locks, so only the band (%1$s) was locked.</string>

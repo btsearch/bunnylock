@@ -114,6 +114,8 @@
     <string name="modem_note_legacy_lock_mode">Телефон і далі надає перевагу LTE і 5G. Щоб залишитися на цій соті, виберіть режим мережі Лише 2G або Лише 3G.</string>
     <string name="modem_qc_lte_needs_pci">Для блокування LTE у Qualcomm потрібен хоча б один PCI. Укажіть кілька, щоб дозволити групу секторів.</string>
     <string name="modem_note_mtk_one_pci">MediaTek блокує лише на одному PCI, тож використано тільки PCI %1$d.</string>
+    <string name="modem_note_pixel_one_pci">Для %1$s модем блокує лише на одному PCI, тож використано тільки PCI %2$d.</string>
+    <string name="cell_hint_pixel_nv">Використовує власні налаштування модема, у яких зберігається один канал і один PCI для LTE та стільки ж для NR. PCI необов\'язковий, а для застосування блокування модем перезавантажується. Блокування діє на обидві SIM, тож інша SIM може втратити сигнал.</string>
     <string name="modem_unknown_earfcn">EARFCN %1$d не входить до жодного відомого діапазону LTE.</string>
     <string name="modem_unknown_nr_arfcn">ARFCN %1$d не входить до жодного відомого діапазону NR.</string>
     <string name="modem_note_band_only">RIL цього телефона не приймає блокувань каналів, тож заблоковано лише діапазон (%1$s).</string>
