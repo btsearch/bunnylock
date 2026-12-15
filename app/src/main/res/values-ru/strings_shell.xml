@@ -21,4 +21,6 @@
     <string name="shell_lock_badge_ignored">Блокировка игнорируется</string>
     <string name="shell_lock_badge_locked">Заблокировано</string>
     <string name="shell_lock_badge_unlocked">Разблокировано</string>
+    <string name="shell_gsm_1800_lock_title">GSM 1800 может отключиться</string>
+    <string name="shell_gsm_1800_lock_message">RIL этого телефона не умеет указывать GSM 1800, поэтому блокировка может отключить этот диапазон. На одних телефонах его возвращает «Снять всё». На других для этого нужны root и бэкенд Qualcomm QMI.</string>
 </resources>

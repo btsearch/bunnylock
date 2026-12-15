@@ -285,6 +285,7 @@ data class ModemState(
     val homeName: String? = null,
     val persist: Boolean = true,
     val halNeedsChannels: Boolean = false,
+    val gsm1800AtRisk: Boolean = false,
     val settling: Boolean = false,
     val atNode: String = "",
     val log: List<String> = emptyList(),

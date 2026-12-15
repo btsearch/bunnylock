@@ -59,7 +59,7 @@ internal class HalBackend(
         bands: List<Int>,
         liftsLock: Boolean,
         done: Text,
-    ): Text? = hal.setBands(group, bands, liftsLock)
+    ): Text? = hal.setBands(group, bands, liftsLock, done)
 
     override suspend fun lockBands(locks: Map<Group, List<Int>>): Text? = hal.lockBands(locks)
 

@@ -20,6 +20,10 @@ internal class HalQuirks(
         get() = prefs.getBoolean(modelKey("halClearsLeftOut", device), false)
         set(value) = prefs.edit().putBoolean(modelKey("halClearsLeftOut", device), value).apply()
 
+    var unlockLeaves1800Off: Boolean
+        get() = prefs.getBoolean(modelKey("halUnlockLeaves1800Off", device), false)
+        set(value) = prefs.edit().putBoolean(modelKey("halUnlockLeaves1800Off", device), value).apply()
+
     fun needsChannels(device: DeviceInfo?): Boolean = prefs.getBoolean(modelKey("halChannels", device), false)
 
     fun firstFillAttempt(fill: Set<Int>): Int = prefs.getInt(firstFillAttemptKey(fill), 0)
@@ -35,7 +39,7 @@ internal class HalQuirks(
     fun diagnostics(): String {
         val fills = mapOf("lte" to setOf(Ran.EUTRAN), "nr" to setOf(Ran.NGRAN), "lte+nr" to setOf(Ran.EUTRAN, Ran.NGRAN))
         val firstFillAttempts = fills.entries.joinToString { (name, fill) -> "$name=${firstFillAttempt(fill)}" }
-        return "HAL quirks: needs channels: $needsChannels, names every network: $clearsLeftOutNetworks, first fill attempt: $firstFillAttempts"
+        return "HAL quirks: needs channels: $needsChannels, names every network: $clearsLeftOutNetworks, unlock leaves 1800 off: $unlockLeaves1800Off, first fill attempt: $firstFillAttempts"
     }
 
     private fun modelKey(

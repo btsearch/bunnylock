@@ -11,6 +11,7 @@ import dev.ririxi.bunnylock.data.RootException
 import dev.ririxi.bunnylock.modem.Chipset
 import dev.ririxi.bunnylock.modem.DeviceInfo
 import dev.ririxi.bunnylock.modem.Group
+import dev.ririxi.bunnylock.modem.Masks
 import dev.ririxi.bunnylock.modem.R
 import dev.ririxi.bunnylock.modem.Text
 import dev.ririxi.bunnylock.modem.asClause
@@ -44,9 +45,14 @@ private val COMMON_NR_BANDS_EUROPE = listOf(1, 3, 7, 8, 20, 28, 38, 78)
 private val COMMON_NR_BANDS_NORTH_AMERICA = listOf(2, 5, 25, 41, 66, 71, 77, 78)
 private val COMMON_NR_BANDS_ELSEWHERE = listOf(1, 3, 5, 8, 28, 40, 41, 78)
 
+// Qualcomm's RIL drops GeranBand 12 from every list, so no lock it takes keeps GSM 1800 on.
+private const val GSM_1800 = 1800
+
 // GSM 850, 900 (P, E and R), 1800 and 1900, as AccessNetworkConstants.GeranBand numbers.
-private val GERAN_BANDS = mapOf(850 to listOf(8), 900 to listOf(9, 10, 11), 1800 to listOf(12), 1900 to listOf(13))
+private val GERAN_BANDS = mapOf(850 to listOf(8), 900 to listOf(9, 10, 11), GSM_1800 to listOf(12), 1900 to listOf(13))
 private val GERAN_RESTORE_BANDS = GERAN_BANDS.values.flatten()
+private val GERAN_900 = GERAN_BANDS.getValue(900)
+private val GERAN_1800 = GERAN_BANDS.getValue(GSM_1800)
 
 private val UTRAN_RESTORE_BANDS = listOf(1, 2, 3, 4, 5, 8, 9, 19)
 
@@ -71,6 +77,13 @@ internal class HalLocks(
     // Qualcomm's radio HAL may switch off the networks a lock leaves out, and on old phones an unlock brings the saved lock back.
     private val qualcommHal get() = current.device?.chipset == Chipset.QUALCOMM
 
+    fun gsm1800AtRisk(aospState: JSONObject?): Boolean = qualcommHal && gsm1800On(aospState?.optJSONArray("channels")?.objects())
+
+    private fun gsm1800On(channels: List<JSONObject>?) = GERAN_1800.any { it in bandsOn(channels.orEmpty(), Ran.GERAN) }
+
+    // A modem with GSM 900 has 1800 too, so 1800 missing next to 900 means the RIL switched it off.
+    private fun gsm1800SwitchedOff(channels: List<JSONObject>?) = GERAN_900.any { it in bandsOn(channels.orEmpty(), Ran.GERAN) } && !gsm1800On(channels)
+
     // A band lock is left out of the request while a cell lock on its network stands in for it, so clearing the cell lock brings it back.
     private suspend fun setChannels(specs: JSONArray) {
         sendLock(requestOf(specs.objects()))
@@ -91,24 +104,63 @@ internal class HalLocks(
         return held.filter { it.isCellLock || it.optInt("ran") !in cellLockRans }
     }
 
-    // Some phones switch off every network a request leaves out. Once one does, its requests name all of them, unlocks too.
+    // Some phones switch off every network a request leaves out. Once one does, its locks name all of them.
     private suspend fun sendLock(request: List<JSONObject>) {
         if (!qualcommHal) return sendChannels(JSONArray(request))
+        if (request.isEmpty()) return sendPlainUnlock()
         val leftOut = leftOutNetworks(request)
         if (quirks.clearsLeftOutNetworks) {
             sendWithEveryBand(request, leftOut)
             return
         }
-        if (request.isEmpty()) return sendChannels(JSONArray())
         val before = reportedChannels()
         sendChannels(JSONArray(request))
         val after = reportedChannels() ?: return
-        val switchedOff = leftOut.filter { bandsOn(before.orEmpty(), it).isNotEmpty() && bandsOn(after, it).isEmpty() }
-        if (switchedOff.isEmpty()) return
+        if (!switchedAnyOff(before, after, leftOut)) return
         quirks.clearsLeftOutNetworks = true
         session.log("SIM ${current.sim} switched off the networks the lock left out, so bunnylock names every network in its locks from now on.")
         sendWithEveryBand(request, leftOut)
     }
+
+    // Over the radio HAL only an empty request can bring GSM 1800 back, so it goes first. Every band is named only when the RIL kept its lock or switched networks off.
+    private suspend fun sendPlainUnlock() {
+        val held = savedChannelSpecs()
+        val before = reportedChannels()
+        sendChannels(JSONArray())
+        val after = reportedChannels() ?: return
+        if (before !== null && gsm1800SwitchedOff(before)) learnWhetherUnlockLeaves1800Off(after)
+        if (!quirks.clearsLeftOutNetworks) return
+        val networks = leftOutNetworks(emptyList())
+        if (!switchedAnyOff(before, after, networks) && !keptLock(held, before, after, networks)) return
+        session.log("SIM ${current.sim} switched off networks or kept its lock after a plain unlock, so bunnylock named every band.")
+        sendWithEveryBand(emptyList(), networks)
+    }
+
+    private fun learnWhetherUnlockLeaves1800Off(after: List<JSONObject>) {
+        val leavesOff = !gsm1800On(after)
+        if (leavesOff == quirks.unlockLeaves1800Off) return
+        quirks.unlockLeaves1800Off = leavesOff
+        if (leavesOff) session.log("SIM ${current.sim} still had GSM 1800 off after a plain unlock, so it can only come back with root.")
+    }
+
+    // A network that reads as before and inside its old lock kept it.
+    private fun keptLock(
+        held: List<JSONObject>,
+        before: List<JSONObject>?,
+        after: List<JSONObject>,
+        networks: Set<Int>,
+    ): Boolean {
+        if (before === null) return false
+        val resetEveryBand = gsm1800On(after) && !gsm1800On(before)
+        if (resetEveryBand) return false
+        return networks.any { bandsOn(before, it).toSet() == bandsOn(after, it).toSet() && keptOldBands(held, after, it) }
+    }
+
+    private fun switchedAnyOff(
+        before: List<JSONObject>?,
+        after: List<JSONObject>,
+        networks: Set<Int>,
+    ): Boolean = networks.any { bandsOn(before.orEmpty(), it).isNotEmpty() && bandsOn(after, it).isEmpty() }
 
     private fun leftOutNetworks(request: List<JSONObject>): Set<Int> {
         val hasNr = current.groups.any { it.group == Group.NR }
@@ -421,9 +473,13 @@ internal class HalLocks(
         group: Group,
         bands: List<Int>,
         liftsLock: Boolean,
-    ): Text? = if (liftsLock) liftBands(group) else lockBands(mapOf(group to bands))
+        done: Text,
+    ): Text? = if (liftsLock) liftBands(group, done) else lockBands(mapOf(group to bands))
 
-    private suspend fun liftBands(group: Group): Text? {
+    private suspend fun liftBands(
+        group: Group,
+        done: Text,
+    ): Text? {
         val ran = ranOf(group)
         val freed = savedChannelSpecs().filter { it.optInt("ran") == ran && !it.isCellLock }
         replaceSavedBands(listOf(ran))
@@ -434,10 +490,45 @@ internal class HalLocks(
             session.log("HAL band-unlock diagnostic: request=$specs; error=${errorOf(failure)}; retry=every ${group.label} band named.")
             setChannelsFreeing(specs, ran)
         }
-        return finishHalUnlock(freed)?.let { Text(R.string.modem_bands_unlocked, group.label).followedBy(it) }
+        return withGsm1800Note(done, finishHalUnlock(freed)?.let(done::followedBy))
     }
 
-    suspend fun lockBands(locks: Map<Group, List<Int>>): Text? {
+    suspend fun lockBands(selected: Map<Group, List<Int>>): Text? {
+        val done = Text(R.string.modem_bands_locked, labelsOf(selected.keys))
+        val gsm = selected[Group.GSM]
+        if (!qualcommHal || gsm === null || GSM_1800 !in gsm) return withGsm1800Note(done, sendBandLocks(selected))
+        // A 2G list of 1800 alone would switch 2G off.
+        val gsmWithout1800 = gsm - GSM_1800
+        if (gsmWithout1800.isEmpty()) fail(R.string.modem_no_gsm_1800)
+        val note = sendBandLocks(selected + (Group.GSM to gsmWithout1800))
+        return (note ?: done).followedBy(Text(R.string.modem_note_gsm_1800_left_out))
+    }
+
+    private suspend fun withGsm1800Note(
+        done: Text,
+        note: Text?,
+    ): Text? {
+        val gsm1800Note = gsm1800OffNote() ?: return note
+        return (note ?: done).followedBy(gsm1800Note)
+    }
+
+    private suspend fun gsm1800OffNote(): Text? {
+        if (!qualcommHal) return null
+        val held = savedChannelSpecs()
+        if (held.any { it.optInt("ran") == Ran.GERAN }) return null
+        val state = session.aospState() ?: return null
+        val gsmAllowed = !state.has("allowed") || state.optLong("allowed") and Masks.G2 != 0L
+        if (!gsmAllowed || !gsm1800SwitchedOff(state.optJSONArray("channels")?.objects())) return null
+        val note =
+            when {
+                held.isEmpty() -> R.string.modem_note_gsm_1800_still_off
+                quirks.unlockLeaves1800Off -> R.string.modem_note_gsm_1800_off_needs_root
+                else -> R.string.modem_note_gsm_1800_off
+            }
+        return Text(note)
+    }
+
+    private suspend fun sendBandLocks(locks: Map<Group, List<Int>>): Text? {
         // Old Qualcomm phones keep only part of a longer 5G list.
         val nrListTooLong = locks[Group.NR].orEmpty().size > Aosp.MAX_RIL_BANDS && keepsSavedBands()
         if (nrListTooLong) fail(R.string.modem_nr_list_too_long, Aosp.MAX_RIL_BANDS)
@@ -482,7 +573,7 @@ internal class HalLocks(
                 note = Text(R.string.modem_note_needs_channels)
             }
 
-            locks == mapOf(Group.GSM to listOf(1800)) -> {
+            locks == mapOf(Group.GSM to listOf(GSM_1800)) -> {
                 session.log("HAL band-lock diagnostic: request=$bandsOnlySpecs; error=${errorOf(failure)}.")
                 fail(R.string.modem_no_gsm_1800)
             }
@@ -646,7 +737,9 @@ internal class HalLocks(
         return specs
     }
 
-    suspend fun lockCells(lock: CellLock): Text? {
+    suspend fun lockCells(lock: CellLock): Text? = withGsm1800Note(Text(R.string.modem_cell_locked), sendCellLock(lock))
+
+    private suspend fun sendCellLock(lock: CellLock): Text? {
         val lteBand = if (lock.lte) Bands.lteBandOf(lock.earfcn.toInt()) ?: fail(R.string.modem_unknown_earfcn, lock.earfcn) else null
         val nrLockBand = if (lock.nr) lock.nrBand ?: fail(R.string.modem_unknown_nr_arfcn, lock.arfcn) else null
         val lockedRans = listOfNotNull(Ran.EUTRAN.takeIf { lock.lte }, Ran.NGRAN.takeIf { lock.nr })
@@ -694,14 +787,16 @@ internal class HalLocks(
         val freedRans = cellLocks.map { it.optInt("ran") } - bandLocks.map { it.optInt("ran") }.toSet()
         replaceSavedBands(freedRans)
         setChannels(JSONArray(bandLocks))
-        return finishHalUnlock(cellLocks.filter { it.optInt("ran") in freedRans })?.let { Text(R.string.modem_cell_unlocked).followedBy(it) }
+        val done = Text(R.string.modem_cell_unlocked)
+        return withGsm1800Note(done, finishHalUnlock(cellLocks.filter { it.optInt("ran") in freedRans })?.let(done::followedBy))
     }
 
     suspend fun unlockAll(): Text? {
         val held = savedChannelSpecs()
         replaceSavedBands(held.map { it.optInt("ran") } + Ran.EUTRAN)
         setChannels(JSONArray())
-        return finishHalUnlock(held)?.let { Text(R.string.modem_all_unlocked).followedBy(it) }
+        val done = Text(R.string.modem_all_unlocked)
+        return withGsm1800Note(done, finishHalUnlock(held)?.let(done::followedBy))
     }
 
     // For a backend whose own unlock already freed the bands, so a failure to clear the HAL's cell locks is let go.
@@ -713,6 +808,8 @@ internal class HalLocks(
     }
 
     suspend fun clear() = setChannels(JSONArray())
+
+    fun forget() = prefs.edit().remove(halSpecsKey(current.sim)).apply()
 
     suspend fun resend() {
         val held = savedChannelSpecs()

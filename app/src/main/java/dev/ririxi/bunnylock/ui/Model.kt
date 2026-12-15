@@ -69,6 +69,14 @@ data class CellForm(
     }
 }
 
+sealed interface PendingLock {
+    data class Bands(
+        val including: Group?,
+    ) : PendingLock
+
+    data object Cells : PendingLock
+}
+
 data class UiState(
     val modem: ModemState = ModemState(),
     val busy: Boolean = false,
@@ -82,6 +90,7 @@ data class UiState(
     val checkUpdates: Boolean = true,
     /** Band locks turn off every network without a lock of its own. */
     val exclusiveBandLock: Boolean = false,
+    val pendingGsm1800Lock: PendingLock? = null,
     val toolOutput: String = "",
     val update: Release? = null,
     val favoriteBands: Map<String, Set<Int>> = emptyMap(),
@@ -127,6 +136,8 @@ data class UiState(
     fun selectedBands(groupState: BandGroupState): Set<Int> = bandSelections[groupState.group] ?: startingBands(groupState)
 
     fun isPending(groupState: BandGroupState): Boolean = selectedBands(groupState) != startingBands(groupState)
+
+    fun sendableGroups(including: Group?): List<BandGroupState> = modem.groups.filter { it.group == including || isPending(it) }
 
     fun locksToFewerBands(groupState: BandGroupState): Boolean {
         val selected = selectedBands(groupState)

@@ -68,7 +68,7 @@
     <string name="modem_note_kept_lock_refused">Bu telefon kilit kaldırma işleminden sonra eski kilidi korudu ve bunnylock\'un denediği tüm bantları içeren listeleri reddetti.</string>
     <string name="modem_note_kept_lock_renamed">Bu telefon kilit kaldırma işleminden sonra eski kilidi korudu. Bu nedenle bunnylock tüm bantları yeniden tanımladı.</string>
     <string name="modem_note_nr_bands_limit">Aynı anda yalnızca %1$d adet 5G bandı kabul ediyor. Şu anda etkin olanlar: %2$s.</string>
-    <string name="modem_note_legacy_back">2G ve 3G yeniden etkinleştirildi ancak GSM 1800 kapalı kalabilir: Bu telefonun RIL\'i bu bandı tanımlayamıyor.</string>
+    <string name="modem_note_legacy_back">2G ve 3G yeniden etkinleştirildi.</string>
     <string name="modem_note_qc_lte_off">Bu modem LTE hücre kilidini yalnızca radyo birimi kapalıyken değiştirebiliyor. Bu nedenle uçak modu kısa süreliğine etkinleştirildi.</string>
 
     <string name="modem_lock_unconfirmed">%1$s (modem tarafından doğrulanmadı)</string>
@@ -87,7 +87,11 @@
     <string name="modem_nr_list_too_long">Bu telefon tek bir kilitlemede en fazla %1$d adet 5G bandı kabul ediyor. Bu nedenle %1$d veya daha az bant seçin.</string>
     <string name="modem_note_needs_channels">Bu telefon, seçilen bantlarla birlikte görünür frekanslara da ihtiyaç duyuyor. Bu nedenle bunnylock bunları kilide ekledi.</string>
     <string name="modem_note_bands_left_out">Bu telefonun RIL\'i %1$s içeren kilidi reddetti. Bu nedenle bunnylock seçilen diğer bantları kilitledi.</string>
-    <string name="modem_no_gsm_1800">Bu telefonun RIL\'i GSM 1800\'ü tanımıyor. Bu nedenle yalnızca 1800 bandını içeren bir 2G kilidini reddediyor.</string>
+    <string name="modem_no_gsm_1800">Bu telefonun RIL\'i GSM 1800\'ü belirtemiyor. Bu nedenle 2G yalnızca 1800\'e kilitlenemez.</string>
+    <string name="modem_note_gsm_1800_left_out">Bu telefonun RIL\'i GSM 1800\'ü belirtemiyor. Bu nedenle bu bant 2G kilidine eklenmedi.</string>
+    <string name="modem_note_gsm_1800_off">Bu telefonun RIL\'i GSM 1800\'ü belirtemiyor. Bu nedenle herhangi bir kilit etkin olduğu sürece bu bant kapalı kalır. Bandı yeniden açmak için Tüm kilitleri kaldır seçeneğini deneyin.</string>
+    <string name="modem_note_gsm_1800_off_needs_root">GSM 1800 artık kapalı: Bu telefonun RIL\'i bu bandı belirtemiyor ve kilit kaldırma işlemi bandı geri getirmiyor. Root erişimi varsa Qualcomm QMI arka ucundaki Tüm kilitleri kaldır seçeneği bandı yeniden açar.</string>
+    <string name="modem_note_gsm_1800_still_off">GSM 1800 hâlâ kapalı: Bu telefonun RIL\'i bu bandı belirtemiyor. Root erişimi varsa Qualcomm QMI arka ucundaki Tüm kilitleri kaldır seçeneği bandı yeniden açar.</string>
     <string name="modem_note_fell_back">Bu telefon yalnızca bant kilidi uygulandığında 2G veya 3G\'ye geri döndü. Bu nedenle kilit, görünür frekanslar eklenerek yeniden uygulandı. bunnylock bundan sonra bu telefonda aynı yöntemi kullanacak.</string>
     <string name="modem_note_band_lock_ignored">Android %1$s kilidini kabul etti ancak telefon hâlâ %2$s üzerinde. Bu modem, bu yöntemle gönderilen bant kilitlerini uygulamıyor gibi görünüyor.</string>
     <string name="modem_note_samsung_menu_hint">Bunun yerine Bantlar ekranındaki Samsung\'un kendi bant menüsü işe yarayabilir.</string>

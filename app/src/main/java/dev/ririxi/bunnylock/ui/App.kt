@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -143,6 +144,16 @@ fun BunnyApp(vm: MainViewModel) {
     val layoutDirection = LocalLayoutDirection.current
 
     state.update?.let { UpdateDialog(it, onSkip = vm::skipUpdate, onDismiss = vm::dismissUpdate) }
+    state.pendingGsm1800Lock?.let { lock ->
+        ConfirmDialog(
+            title = stringResource(R.string.shell_gsm_1800_lock_title),
+            message = stringResource(R.string.shell_gsm_1800_lock_message),
+            confirmLabel = stringResource(R.string.common_lock),
+            icon = Icons.Rounded.Warning,
+            onConfirm = { vm.confirmGsm1800Lock(lock) },
+            onDismiss = vm::dismissGsm1800Lock,
+        )
+    }
 
     Row(Modifier.fillMaxSize()) {
         if (showRail) {

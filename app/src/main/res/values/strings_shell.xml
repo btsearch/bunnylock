@@ -21,4 +21,6 @@
     <string name="shell_lock_badge_ignored">Lock ignored</string>
     <string name="shell_lock_badge_locked">Locked</string>
     <string name="shell_lock_badge_unlocked">Unlocked</string>
+    <string name="shell_gsm_1800_lock_title">GSM 1800 may turn off</string>
+    <string name="shell_gsm_1800_lock_message">This phone\'s RIL can\'t name GSM 1800, so a lock may turn it off. Unlock all brings it back on some phones. On others it takes root and the Qualcomm QMI backend.</string>
 </resources>

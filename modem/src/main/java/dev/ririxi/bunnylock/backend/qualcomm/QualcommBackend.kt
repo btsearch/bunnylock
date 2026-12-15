@@ -307,6 +307,9 @@ internal class QualcommBackend(
     }
 
     override suspend fun unlockAll(): Text? {
+        // A lock saved through the radio HAL would come back with the next relock, so it goes before the reset turns every band back on.
+        runSuspendCatching { hal.clear() }.onFailure { session.log("The radio HAL's lock wasn't cleared (${session.englishReason(it).asClause()}).") }
+        hal.forget()
         session.call("qc.reset") { put("persist", current.persist) }
         runSuspendCatching { session.call("qc.lteUnlock", LTE_LOCK_TIMEOUT) }
             .onSuccess { prefs.edit().remove(lteLockKey(current.sim)).apply() }

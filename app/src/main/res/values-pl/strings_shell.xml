@@ -21,4 +21,6 @@
     <string name="shell_lock_badge_ignored">Blokada ignorowana</string>
     <string name="shell_lock_badge_locked">Zablokowane</string>
     <string name="shell_lock_badge_unlocked">Bez blokady</string>
+    <string name="shell_gsm_1800_lock_title">GSM 1800 może się wyłączyć</string>
+    <string name="shell_gsm_1800_lock_message">RIL tego telefonu nie potrafi wskazać GSM 1800, więc blokada może wyłączyć to pasmo. Na niektórych telefonach „Odblokuj wszystko” je przywraca. Na innych potrzebny jest root i backend Qualcomm QMI.</string>
 </resources>

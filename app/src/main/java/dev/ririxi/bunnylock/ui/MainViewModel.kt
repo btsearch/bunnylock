@@ -50,6 +50,7 @@ import java.util.Locale
 private const val MAX_TOOL_OUTPUT_CHARS = 8000
 
 private const val EXCLUSIVE_BAND_LOCK_KEY = "noBandsTurnsOff"
+private const val GSM_1800_WARNED_KEY = "gsm1800LockWarned"
 
 class MainViewModel(
     private val app: Application,
@@ -329,11 +330,39 @@ class MainViewModel(
 
     fun unlockGroup(group: Group) = launchAction(refreshAfter = false) { sendGroup(group, unlock = true) }
 
-    fun applyPendingGroups(including: Group? = null) =
+    fun applyPendingGroups(including: Group? = null) {
+        val current = latest
+        val narrowsBands = current.sendableGroups(including).any(current::locksToFewerBands)
+        if (narrowsBands && holdForGsm1800Warning(PendingLock.Bands(including))) return
+        sendPendingGroups(including)
+    }
+
+    fun lockCells() {
+        if (holdForGsm1800Warning(PendingLock.Cells)) return
+        sendCellLock()
+    }
+
+    private fun holdForGsm1800Warning(lock: PendingLock): Boolean {
+        if (!modem.state.value.gsm1800AtRisk || prefs.getBoolean(GSM_1800_WARNED_KEY, false)) return false
+        updateState { copy(pendingGsm1800Lock = lock) }
+        return true
+    }
+
+    fun confirmGsm1800Lock(lock: PendingLock) {
+        prefs.edit().putBoolean(GSM_1800_WARNED_KEY, true).apply()
+        when (lock) {
+            is PendingLock.Bands -> sendPendingGroups(lock.including)
+            PendingLock.Cells -> sendCellLock()
+        }
+    }
+
+    fun dismissGsm1800Lock() = updateState { copy(pendingGsm1800Lock = null) }
+
+    private fun sendPendingGroups(including: Group?) =
         launchAction(refreshAfter = false) {
             val current = latest
             val pendingAtStart = current.modem.groups.filter(current::isPending).map { it.group }.toSet()
-            val sendable = current.modem.groups.filter { it.group == including || it.group in pendingAtStart }
+            val sendable = current.sendableGroups(including)
             // In exclusive mode each lock turns off the networks without one, so every card with bands picked stays on for the whole press.
             val keepOn = sendable.filter { current.selectedBands(it).isNotEmpty() }.map { it.group }
             val narrowing = sendable.filter(current::locksToFewerBands)
@@ -469,7 +498,7 @@ class MainViewModel(
 
     private fun parseInts(text: String) = text.split(',', ' ', ';').mapNotNull { it.trim().toIntOrNull() }
 
-    fun lockCells() =
+    private fun sendCellLock() =
         launchAction {
             val form = ui.form
             val request =

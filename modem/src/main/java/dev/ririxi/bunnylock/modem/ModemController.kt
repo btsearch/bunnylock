@@ -319,6 +319,7 @@ class ModemController(
                         carriers = carriers,
                         signals = signals,
                         allowedMask = readout.allowedMask ?: aospState?.takeIf { it.has("allowed") }?.optLong("allowed"),
+                        gsm1800AtRisk = readout.bandLocksThroughHal && hal.gsm1800AtRisk(aospState),
                         supportedTypes = aospState?.takeIf { it.has("supportedTypes") }?.optLong("supportedTypes"),
                         netModeHeldBack = aospState?.optText("modeHeldBack")?.let { context.string(it) },
                         netModeMasks = aospState?.optString("modeMasks")?.takeIf { it.isNotEmpty() },

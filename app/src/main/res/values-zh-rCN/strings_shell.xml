@@ -21,4 +21,6 @@
     <string name="shell_lock_badge_ignored">锁定未生效</string>
     <string name="shell_lock_badge_locked">已锁定</string>
     <string name="shell_lock_badge_unlocked">未锁定</string>
+    <string name="shell_gsm_1800_lock_title">GSM 1800 可能会被关闭</string>
+    <string name="shell_gsm_1800_lock_message">这台手机的 RIL 无法指定 GSM 1800，因此锁定可能会关闭这个频段。在一些手机上，“全部解锁”可以恢复它。在另一些手机上，则需要 Root 和高通 QMI 后端。</string>
 </resources>

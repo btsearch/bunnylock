@@ -21,4 +21,6 @@
     <string name="shell_lock_badge_ignored">Блокування проігноровано</string>
     <string name="shell_lock_badge_locked">Заблоковано</string>
     <string name="shell_lock_badge_unlocked">Розблоковано</string>
+    <string name="shell_gsm_1800_lock_title">GSM 1800 може вимкнутися</string>
+    <string name="shell_gsm_1800_lock_message">RIL цього телефона не може вказати GSM 1800, тож блокування може вимкнути цей діапазон. На одних телефонах його повертає «Зняти все». На інших для цього потрібні root і бекенд Qualcomm QMI.</string>
 </resources>
