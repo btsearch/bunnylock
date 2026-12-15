@@ -137,7 +137,7 @@ fun BunnyApp(vm: MainViewModel) {
     val windowSize = LocalWindowInfo.current.containerDpSize
     val showRail = showTabs && windowSize.width >= RAIL_MIN_WIDTH && windowSize.height >= RAIL_MIN_HEIGHT
     val showFloatingBar = showTabs && !showRail
-    val floatingBarSpace = if (showFloatingBar) FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset else 0.dp
+    val floatingBarSpace = if (showFloatingBar) FLOATING_BAR_HEIGHT + FloatingToolbarDefaults.ScreenOffset else 0.dp
     val pendingToolbarSpace = if (selectedTab == Tab.BANDS && state.changedBandCount > 0) PENDING_TOOLBAR_SPACE else 0.dp
     val safeInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     val contentSides = if (showRail) WindowInsetsSides.End else WindowInsetsSides.Horizontal
@@ -267,9 +267,9 @@ fun BunnyApp(vm: MainViewModel) {
                                 onSelect = { selectedTab = it },
                                 modifier =
                                     Modifier.align(Alignment.BottomCenter).padding(
-                                        start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                                        end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                                        bottom = innerPadding.calculateBottomPadding() + FloatingToolbarDefaults.ScreenOffset,
+                                        start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp - FLOATING_BAR_TOUCH_GUARD,
+                                        end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp - FLOATING_BAR_TOUCH_GUARD,
+                                        bottom = innerPadding.calculateBottomPadding() + FloatingToolbarDefaults.ScreenOffset - FLOATING_BAR_TOUCH_GUARD,
                                     ),
                             )
                         }
