@@ -22,5 +22,5 @@
     <string name="shell_lock_badge_locked">Kilitli</string>
     <string name="shell_lock_badge_unlocked">Kilidi açık</string>
     <string name="shell_gsm_1800_lock_title">GSM 1800 kapanabilir</string>
-    <string name="shell_gsm_1800_lock_message">Bu telefonun RIL\'i GSM 1800\'ü belirtemiyor. Bu nedenle bir kilit bu bandı kapatabilir. Bazı telefonlarda Tüm kilitleri kaldır seçeneği bandı geri getirir. Diğerlerinde bunun için root ve Qualcomm QMI arka ucu gerekir.</string>
+    <string name="shell_gsm_1800_lock_message">Bu telefonun RIL\'i GSM 1800\'ü tanımlayamıyor. Bu nedenle bir kilit bu bandı kapatabilir. Bazı telefonlarda Tüm kilitleri kaldır seçeneği bandı geri getirir. Diğerlerinde bunun için root ve Qualcomm QMI arka ucu gerekir.</string>
 </resources>
