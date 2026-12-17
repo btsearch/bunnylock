@@ -12,7 +12,7 @@
     <string name="tools_at_console">Консоль AT</string>
     <string name="tools_at_port">Порт AT</string>
     <string name="tools_at_command">Команда</string>
-    <string name="tools_at_ports_ril">ril:1 і ril:2 (через RIL)</string>
+    <string name="tools_at_ports_ril">ril:1/ril:2 (через RIL)</string>
     <string name="tools_at_ports_none">Порти AT не знайдено.</string>
     <string name="tools_at_ports_found">Знайдено: %1$s.</string>
 

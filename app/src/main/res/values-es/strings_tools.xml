@@ -1,0 +1,60 @@
+<resources>
+    <string name="tools_radio">Radio</string>
+    <string name="tools_restart_radio">Reiniciar la radio</string>
+    <string name="tools_restart_radio_hint">Activa y desactiva el modo avión.</string>
+    <string name="tools_reattach">Volver a conectar</string>
+    <string name="tools_reattach_hint">Corta la conexión de datos y vuelve a conectarse por QMI.</string>
+    <string name="tools_reboot_modem">Reiniciar el módem</string>
+    <string name="tools_reboot_modem_hint">Esto también reinicia la SIM.</string>
+    <string name="tools_samsung_menu">Menú de bandas de Samsung</string>
+    <string name="tools_samsung_menu_hint">Abre los ajustes de bandas ocultos de Samsung.</string>
+
+    <string name="tools_at_console">Consola AT</string>
+    <string name="tools_at_port">Puerto AT</string>
+    <string name="tools_at_command">Comando</string>
+    <string name="tools_at_ports_ril">ril:1/ril:2 (a través del RIL)</string>
+    <string name="tools_at_ports_none">No se encontraron puertos AT.</string>
+    <string name="tools_at_ports_found">Puertos AT encontrados: %1$s.</string>
+
+    <string name="tools_qmi_console">Consola QMI</string>
+    <string name="tools_qmi_service">Servicio</string>
+    <string name="tools_qmi_message">Mensaje (hex)</string>
+    <string name="tools_qmi_payload">Carga útil TLV (hex)</string>
+    <string name="tools_qmi_nas_hint">NAS (servicio 3) se comunica con la SIM seleccionada.</string>
+
+    <string name="tools_output">Salida</string>
+    <string name="tools_clear">Borrar</string>
+
+    <string name="tools_copy_diagnostics_hint">Datos del dispositivo, la comprobación de passthrough y el registro</string>
+    <string name="tools_access">Acceso</string>
+    <string name="tools_passthrough">Passthrough de comandos al módem</string>
+    <string name="tools_services_checked">Servicios comprobados (%1$d)</string>
+    <string name="tools_collapse">Contraer</string>
+    <string name="tools_expand">Expandir</string>
+    <string name="tools_qmi_over_qrtr">QMI sobre QRTR</string>
+    <string name="tools_yes">Sí</string>
+    <string name="tools_no">No</string>
+    <string name="tools_hal_channel_lock">API de bloqueo de canal del HAL</string>
+    <string name="tools_present">Presente</string>
+    <string name="tools_absent">Ausente</string>
+
+    <string name="tools_log">Registro</string>
+    <string name="tools_save_log">Guardar</string>
+    <string name="tools_save_log_description">Guardar registro</string>
+
+    <string name="tools_calling">Llamadas</string>
+    <string name="tools_calling_sim">Llamadas en la SIM %1$d</string>
+    <string name="tools_network">Red</string>
+    <string name="tools_network_sim">Red en la SIM %1$d</string>
+    <string name="tools_ca">Agregación de portadoras (CA)</string>
+    <string name="tools_ca_hint">Combina varias portadoras LTE para más velocidad. Si está desactivada, el teléfono usa una sola portadora a la vez. Cambiarla reinicia el módem.</string>
+    <string name="tools_volte_hint">Las llamadas van por 4G en lugar de bajar a 2G o 3G.</string>
+    <string name="tools_vowifi_hint">Las llamadas van por Wi-Fi cuando la señal móvil es débil.</string>
+    <string name="tools_ims_unknown">Android no informa de este ajuste para esta SIM.</string>
+    <string name="tools_ims_not_offered">La configuración del operador para esta SIM no lo incluye, así que puede que no funcione.</string>
+    <string name="tools_ims_locked">La configuración del operador para esta SIM no permite cambiarlo, así que Android puede revertirlo.</string>
+    <string name="tools_ims_error">Android no pudo leer este ajuste: %1$s</string>
+    <string name="tools_reboot_modem_title">¿Reiniciar el módem?</string>
+    <string name="tools_reboot_modem_message">La señal se cortará durante un minuto como máximo. La SIM también se reiniciará.</string>
+    <string name="tools_reboot">Reiniciar</string>
+</resources>

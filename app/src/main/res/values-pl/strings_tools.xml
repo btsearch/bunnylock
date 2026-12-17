@@ -12,7 +12,7 @@
     <string name="tools_at_console">Konsola AT</string>
     <string name="tools_at_port">Port AT</string>
     <string name="tools_at_command">Komenda</string>
-    <string name="tools_at_ports_ril">ril:1 i ril:2 (przez RIL)</string>
+    <string name="tools_at_ports_ril">ril:1/ril:2 (przez RIL)</string>
     <string name="tools_at_ports_none">Nie znaleziono portów AT.</string>
     <string name="tools_at_ports_found">Znaleziono: %1$s.</string>
 

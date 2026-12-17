@@ -1,0 +1,27 @@
+<resources>
+    <string name="cell_network_header">Red (PLMN)</string>
+    <string name="cell_current_lock">Bloqueo de celda actual</string>
+    <string name="cell_clear_lock">Quitar bloqueo de celda</string>
+    <string name="cell_lock_to">Bloquear en</string>
+    <string name="cell_visible">Celdas visibles (toca una para rellenar los datos)</string>
+    <string name="cell_none_found">No se encontraron celdas</string>
+    <string name="cell_none_found_hint">Para buscar celdas hace falta acceso a la ubicación.</string>
+    <string name="cell_plmn_automatic">Automática</string>
+    <string name="cell_plmn_locked_to">Bloqueada en %1$s</string>
+    <string name="cell_not_registered">No registrado en ninguna red.</string>
+    <string name="cell_connected">Conectado a %1$s.</string>
+    <string name="cell_connected_named">Conectado a %1$s (%2$s).</string>
+    <string name="cell_lock_ignored">Ignorado</string>
+    <string name="cell_lock_locked">Bloqueado</string>
+    <string name="cell_lock_none">Sin bloqueo</string>
+    <string name="cell_lock_stray">Android aceptó el bloqueo, pero el teléfono está en %1$s.</string>
+    <string name="cell_lock_pinned">El módem está fijado a una celda concreta.</string>
+    <string name="cell_lock_free">El módem elige las celdas por su cuenta.</string>
+    <string name="cell_lte_channel">B%1$d en %2$.1f MHz</string>
+    <string name="cell_pcis">PCI</string>
+    <string name="cell_band">Banda</string>
+    <string name="cell_scs">Separación entre subportadoras (kHz)</string>
+    <string name="cell_clear_lock_title">¿Quitar el bloqueo de celda?</string>
+    <string name="cell_clear_lock_message">El módem podrá volver a elegir cualquier celda. Para bloquear la misma celda más adelante, necesitarás su canal y su PCI.</string>
+    <string name="cell_retry_at_lock">Volver a intentar con AT+EMMCHLCK</string>
+</resources>

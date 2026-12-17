@@ -12,7 +12,7 @@
     <string name="tools_at_console">AT konsolu</string>
     <string name="tools_at_port">AT portu</string>
     <string name="tools_at_command">Komut</string>
-    <string name="tools_at_ports_ril">ril:1 ve ril:2 (RIL üzerinden)</string>
+    <string name="tools_at_ports_ril">ril:1/ril:2 (RIL üzerinden)</string>
     <string name="tools_at_ports_none">AT portu bulunamadı.</string>
     <string name="tools_at_ports_found">%1$s bulundu.</string>
 

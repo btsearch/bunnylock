@@ -1,0 +1,49 @@
+<resources>
+    <string name="aosp_sentences">%1$s %2$s</string>
+    <string name="aosp_with_details">%1$s (%2$s)</string>
+    <string name="aosp_unknown_error">error desconocido</string>
+
+    <string name="aosp_no_method">Esta versión de Android no ofrece ITelephony.%1$s.</string>
+
+    <string name="aosp_held_back">Por ahora, Android no permite usar %1$s: %2$s.</string>
+    <string name="aosp_held_back_power">el ahorro de energía (Ahorro de batería o Conectividad adaptable) está activado</string>
+    <string name="aosp_held_back_carrier">la configuración del operador no incluye %1$s</string>
+    <string name="aosp_held_back_2g">el ajuste \"Permitir 2G\" está desactivado</string>
+
+    <string name="aosp_plmn_not_registered">El teléfono no pudo registrarse en %1$s %2$s. Puede que la red esté fuera de alcance o que no admita esta SIM.</string>
+
+    <string name="aosp_mode_refused">La radio rechazó este modo de red.</string>
+    <string name="aosp_mode_refused_restored">La radio rechazó este modo de red. Se restauró el modo de red anterior.</string>
+    <string name="aosp_mode_refused_radio_off">La radio rechazó el modo de red con la radio apagada.</string>
+
+    <string name="aosp_nr_dc_unavailable">La radio no está disponible en este momento.</string>
+    <string name="aosp_nr_dc_error">La radio devolvió un error. Puede que no admita cambiar EN-DC.</string>
+    <string name="aosp_nr_dc_refused">La radio no aceptó ese estado de EN-DC.</string>
+    <string name="aosp_nr_dc_code">La radio devolvió el error %1$d.</string>
+
+    <string name="aosp_ims_kept">Android mantuvo el ajuste anterior. Puede que la configuración del operador para esta SIM no permita este cambio.</string>
+
+    <string name="aosp_no_subscription">Android no tiene ninguna suscripción activa para esta SIM, así que no hay a dónde enviar el bloqueo. Comprueba que la SIM está insertada y activada, y que bunnylock tiene el permiso de Teléfono.</string>
+    <string name="aosp_channels_rejected">El servicio de radio de Android rechazó el bloqueo de canal.</string>
+    <string name="aosp_channels_rejected_fewer">El servicio de radio de Android rechazó el bloqueo de canal. Puede que en este teléfono funcione seleccionando %1$d bandas o menos.</string>
+    <string name="aosp_channels_rejected_split">El servicio de radio de Android rechazó el bloqueo de canal, también con las bandas divididas en grupos de %1$d. Puede que en este teléfono funcione seleccionando %1$d bandas o menos.</string>
+    <string name="aosp_channels_not_started">El servicio de radio de Android no pudo iniciar el bloqueo de canal.</string>
+
+    <string name="aosp_reboot_refused">El HAL de radio rechazó reiniciar el módem.</string>
+    <string name="aosp_no_sim_radio_restart">Esta versión de Android no puede reiniciar la radio de una sola SIM.</string>
+    <string name="aosp_sim_radio_off">La radio de esta SIM está apagada.</string>
+    <string name="aosp_radio_not_on">La radio se negó a volver a encenderse: %1$s.</string>
+    <string name="aosp_radio_not_off">La radio se negó a apagarse: %1$s.</string>
+
+    <string name="sys_samsung_menu_denied">Samsung solo permite que sus propias apps abran el menú de bandas.</string>
+    <string name="sys_samsung_menu_missing">No se encontró el menú de bandas de Samsung en este teléfono.</string>
+
+    <string name="samsung_no_nr_mode">Este teléfono no tiene el control de modo 5G de Samsung.</string>
+    <string name="samsung_nr_mode_refused">El servicio de telefonía de Samsung no aceptó ese modo 5G.</string>
+    <string name="samsung_nr_mode_data_sim_only">En este teléfono, el modo 5G de Samsung solo se puede cambiar en la SIM de datos móviles. Pasa primero los datos móviles a esta SIM.</string>
+
+    <string name="server_unknown_subscription">No se conoce la suscripción de esta SIM.</string>
+    <string name="server_unknown_command">Comando desconocido: %1$s.</string>
+    <string name="cell_hint_hal">Bloquea la frecuencia (ARFCN) a través del HAL de radio. Este backend no puede bloquear en un PCI, y algunos módems (los Qualcomm de fábrica, por ejemplo) solo aplican la banda e ignoran el canal.</string>
+    <string name="cell_plmn_hint_android">Usa la selección manual de red de Android, que se mantiene tras reiniciar.</string>
+</resources>

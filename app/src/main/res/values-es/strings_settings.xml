@@ -1,0 +1,49 @@
+<resources>
+    <string name="settings_backend">Backend</string>
+    <string name="settings_backend_needs_root">Requiere root</string>
+    <string name="settings_backend_detected">Detectado para este dispositivo</string>
+    <string name="settings_persist">Mantener los bloqueos de bandas tras reiniciar</string>
+    <string name="settings_persist_hint">Si está desactivado, los bloqueos se borran al reiniciar.</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_bands">Bloqueos de bandas</string>
+    <string name="settings_exclusive_lock">Desactivar las redes sin bloqueo</string>
+    <string name="settings_exclusive_lock_hint">Al bloquear bandas, se desactivan todas las redes que no tengan su propio bloqueo de bandas. Al desbloquear, se vuelven a activar.</string>
+    <string name="settings_forget_needs_channels">Volver a los bloqueos solo por bandas</string>
+    <string name="settings_forget_needs_channels_hint">En este teléfono, los bloqueos de bandas incluyen las frecuencias visibles, porque antes un bloqueo solo por bandas no funcionó aquí. Toca para probar primero solo las bandas en el próximo bloqueo.</string>
+    <string name="settings_forget_kept_off_bands">Mostrar las bandas que el módem mantiene desactivadas</string>
+    <string name="settings_forget_kept_off_bands_hint">Ocultas en esta red. Toca para volver a mostrarlas.</string>
+    <string name="settings_dynamic_color">Color dinámico</string>
+    <string name="settings_dynamic_color_hint">Usa los colores de tu fondo de pantalla. Si está desactivado, se usan los colores azules predeterminados.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_pure_black">Negro OLED</string>
+    <string name="settings_pure_black_hint">Usa fondos completamente negros cuando la app está en modo oscuro.</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
+    <string name="settings_language_system_hint">Usa el idioma del teléfono. Ahora mismo es %1$s.</string>
+    <string name="settings_language_helper_english">Algunos mensajes del proceso auxiliar de root pueden seguir apareciendo en inglés.</string>
+    <string name="settings_language_name">Español</string>
+    <string name="settings_language_suggested">Sugeridos</string>
+    <string name="settings_language_all">Todos los idiomas</string>
+    <string name="settings_updates">Actualizaciones</string>
+    <string name="settings_check_updates">Buscar actualizaciones</string>
+    <string name="settings_check_updates_hint">Busca una nueva versión en GitHub al iniciar la app.</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_author">por @ririxi (desarrollador de BTSearch.pl)</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_bunny_fact">Dato conejil: %1$s</string>
+    <string-array name="bunny_facts">
+        <item>Los dientes de un conejo nunca dejan de crecer, así que tiene que roer sin parar para desgastarlos.</item>
+        <item>Un conejo feliz hace un \"binky\": un salto con un giro en el aire.</item>
+        <item>Los conejos ven casi todo a su alrededor, salvo un pequeño punto ciego justo delante de la nariz.</item>
+        <item>Los conejos no pueden vomitar, así que comer algo en mal estado es especialmente peligroso para ellos.</item>
+        <item>Un conejo contento \"ronronea\" rechinando suavemente los dientes.</item>
+        <item>A las crías de conejo se les llama gazapos.</item>
+        <item>Los conejos están más activos al amanecer y al anochecer.</item>
+        <item>Esas orejas tan grandes también funcionan como radiadores y ayudan al conejo a refrescarse.</item>
+        <item>En inglés, a un grupo de conejos a veces se le llama \"fluffle\".</item>
+        <item>Un conejo que golpea el suelo con las patas avisa a todos los de alrededor de que algo no va bien.</item>
+    </string-array>
+</resources>

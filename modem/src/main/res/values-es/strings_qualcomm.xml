@@ -1,0 +1,74 @@
+<resources>
+    <string name="qmi_refused">El módem rechazó %1$s: %2$s.</string>
+    <string name="qmi_reply_too_short">La respuesta del módem fue más corta de lo esperado.</string>
+    <string name="qmi_hex_odd_digits">La carga útil hexadecimal tiene un número impar de dígitos.</string>
+
+    <string name="qmi_error_no_result">sin resultado del módem</string>
+    <string name="qmi_error_none">sin error (0x00)</string>
+    <string name="qmi_error_malformed">una solicitud mal formada (0x01)</string>
+    <string name="qmi_error_no_memory">sin memoria (0x02)</string>
+    <string name="qmi_error_internal">un error interno (0x03)</string>
+    <string name="qmi_error_no_free_client">no queda espacio para otra app, lo que se arregla reiniciando el teléfono (0x05)</string>
+    <string name="qmi_error_call_failed">la llamada falló (0x0E)</string>
+    <string name="qmi_error_not_provisioned">no aprovisionado (0x10)</string>
+    <string name="qmi_error_missing_arg">falta un valor (0x11)</string>
+    <string name="qmi_error_arg_too_long">un valor demasiado largo (0x13)</string>
+    <string name="qmi_error_not_supported_modem">no compatible con este módem (0x19)</string>
+    <string name="qmi_error_no_effect">no hace falta ningún cambio (0x1A)</string>
+    <string name="qmi_error_invalid_profile_type">un tipo de perfil no válido (0x1E)</string>
+    <string name="qmi_error_invalid_service_type">un tipo de servicio no válido (0x1F)</string>
+    <string name="qmi_error_invalid_qos_id">un ID de QoS no válido (0x29)</string>
+    <string name="qmi_error_unknown">un error desconocido (0x2F)</string>
+    <string name="qmi_error_invalid_arg">un valor no válido (0x30)</string>
+    <string name="qmi_error_not_ready">aún no está listo (0x34)</string>
+    <string name="qmi_error_invalid_transition">un cambio de estado no válido (0x3C)</string>
+    <string name="qmi_error_info_unavailable">información no disponible (0x4A)</string>
+    <string name="qmi_error_access_denied">acceso denegado (0x52)</string>
+    <string name="qmi_error_incompatible_state">no es posible en el estado actual del módem (0x5A)</string>
+    <string name="qmi_error_not_supported">no compatible (0x5E)</string>
+    <string name="qmi_error_other">error %1$s</string>
+
+    <string name="qc_op_band_caps_query">la consulta de capacidades de banda</string>
+    <string name="qc_op_ssp_query">la consulta de selección de sistema</string>
+    <string name="qc_op_lte_cell_lock_query">la consulta del bloqueo de celda LTE</string>
+    <string name="qc_op_nr_cell_lock_query">la consulta del bloqueo de celda NR</string>
+    <string name="qc_op_legacy_band_query">la consulta de bandas 2G y 3G</string>
+    <string name="qc_op_lte_band_lock">el bloqueo de bandas LTE</string>
+    <string name="qc_op_nr_band_lock">el bloqueo de bandas NR</string>
+    <string name="qc_op_gsm_band_lock">el bloqueo de bandas GSM</string>
+    <string name="qc_op_wcdma_band_lock">el bloqueo de bandas WCDMA</string>
+    <string name="qc_op_lte_band_restore">la restauración de las bandas LTE</string>
+    <string name="qc_op_network_mode">el cambio de modo de red</string>
+    <string name="qc_op_nr_mode">el cambio de modo 5G</string>
+    <string name="qc_op_plmn_lock">el bloqueo de PLMN</string>
+    <string name="qc_op_plmn_unlock">el desbloqueo de PLMN</string>
+    <string name="qc_op_lte_cell_lock">el bloqueo de celda LTE</string>
+    <string name="qc_op_lte_cell_unlock">el desbloqueo de celda LTE</string>
+    <string name="qc_op_nr_cell_lock">el bloqueo de celda NR</string>
+    <string name="qc_op_nr_cell_unlock">el desbloqueo de celda NR</string>
+    <string name="qc_op_offline">la solicitud de modo sin conexión</string>
+    <string name="qc_op_reboot">la solicitud de reinicio</string>
+    <string name="qc_op_data_detach">la desconexión de datos</string>
+    <string name="qc_op_data_attach">la conexión de datos</string>
+
+    <string name="qc_sim_switch_failed">El módem no quiso cambiar a la SIM %1$d: %2$s.</string>
+    <string name="qc_lte_lock_too_many_pcis">El módem rechazó %1$s: admite menos PCI. Los módems antiguos admiten como máximo %2$d.</string>
+    <string name="qc_note_nr_bands_combined">Este módem no puede configurar las bandas %1$s por separado, así que se aplicaron tanto a SA como a NSA.</string>
+    <string name="qc_invalid_scs">%1$d kHz no es una separación entre subportadoras válida.</string>
+    <string name="qc_unknown_band_group">Grupo de bandas desconocido: %1$s.</string>
+    <string name="qc_pci_count">Escribe entre 1 y %1$d PCI.</string>
+    <string name="qc_needs_nr_band">Este bloqueo necesita una banda NR.</string>
+    <string name="qc_unknown_nr_lock_type">Tipo de bloqueo NR desconocido: %1$s.</string>
+
+    <string name="qrtr_failed">%1$s (%2$s).</string>
+    <string name="qrtr_lookup">No se encontró el servicio QMI del módem</string>
+    <string name="qrtr_socket">No se pudo abrir un socket QRTR</string>
+    <string name="qrtr_connect">No se pudo conectar con el servicio QMI del módem</string>
+    <string name="qrtr_length">La solicitud QMI tiene una longitud no válida</string>
+    <string name="qrtr_send">No se pudo enviar la solicitud QMI</string>
+    <string name="qrtr_timeout">El módem no respondió a la solicitud QMI a tiempo</string>
+    <string name="qrtr_wait">No se pudo esperar a la respuesta QMI</string>
+    <string name="qrtr_recv">No se pudo leer la respuesta QMI</string>
+    <string name="cell_hint_qualcomm">Bloquea LTE y NR en un PCI (la PCell de SA o el SCG de NSA). Deja vacío el PCI de NR para bloquear solo la frecuencia, y separa varios PCI con comas.</string>
+    <string name="cell_plmn_hint_qualcomm">Primero se configura por QMI. Si el módem lo rechaza, se usa la selección de red de Android.</string>
+</resources>

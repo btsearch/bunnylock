@@ -1,0 +1,5 @@
+<resources>
+    <string name="unisoc_reply_unreadable">El módem no devolvió sus bandas para %1$s. Respondió: %2$s</string>
+    <string name="unisoc_bands_unsettable">El bloqueo de bandas de este módem no puede incluir %1$s.</string>
+    <string name="unisoc_bands_kept">El módem aceptó las nuevas bandas, pero sigue usando las anteriores tras reiniciar la radio.</string>
+</resources>

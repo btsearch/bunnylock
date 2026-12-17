@@ -1,0 +1,26 @@
+<resources>
+    <string name="shell_tab_home">Inicio</string>
+    <string name="shell_tab_bands">Bandas</string>
+    <string name="shell_tab_cell">Celda</string>
+    <string name="shell_tab_tools">Herramientas</string>
+    <string name="shell_tab_settings">Ajustes</string>
+    <string name="shell_refresh">Actualizar</string>
+    <string name="shell_stop_waiting">Dejar de esperar</string>
+    <string name="shell_denied_title">Se necesita root o Shizuku</string>
+    <string name="shell_try_again">Volver a intentar</string>
+    <string name="shell_subtitle_default">Bloqueo de bandas y celdas</string>
+    <string name="shell_subtitle_shizuku">%1$s (Shizuku)</string>
+    <string name="shell_sim_chip_description">SIM %1$d, %2$s. Cambiar de SIM</string>
+    <string name="shell_sim_menu_item">SIM %1$d: %2$s</string>
+    <string name="shell_sim_selected">Seleccionada</string>
+    <string name="shell_update_title">Actualización disponible</string>
+    <string name="shell_update_message">Ya está disponible la versión %1$s.</string>
+    <string name="shell_update_download">Descargar</string>
+    <string name="shell_update_skip">Omitir esta versión</string>
+    <string name="shell_update_later">Más tarde</string>
+    <string name="shell_lock_badge_ignored">Bloqueo ignorado</string>
+    <string name="shell_lock_badge_locked">Bloqueado</string>
+    <string name="shell_lock_badge_unlocked">Desbloqueado</string>
+    <string name="shell_gsm_1800_lock_title">GSM 1800 puede desactivarse</string>
+    <string name="shell_gsm_1800_lock_message">El RIL de este teléfono no puede indicar GSM 1800, así que un bloqueo puede desactivarlo. En algunos teléfonos, \"Desbloquear todo\" lo vuelve a activar. En otros hace falta root y el backend Qualcomm QMI.</string>
+</resources>

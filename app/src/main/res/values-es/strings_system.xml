@@ -1,0 +1,43 @@
+<resources>
+    <string name="system_notify_channel_name">Bloqueos activos</string>
+    <string name="system_notify_channel_description">Muestra qué bandas, celdas o redes ha bloqueado bunnylock.</string>
+    <string name="system_notify_title">bunnylock: bloqueado</string>
+    <string name="system_notify_line_separator">", "</string>
+    <string name="system_notify_line_bands">%1$s: %2$s</string>
+    <string name="system_notify_line_network">Red: %1$s</string>
+    <string name="system_notify_line_lte_cell">Celda LTE: %1$s</string>
+    <string name="system_notify_line_nr_cell">Celda NR: %1$s</string>
+    <string name="system_notify_line_legacy_cell">Celda 2G/3G: %1$s</string>
+
+    <string name="system_helper_not_running">El proceso auxiliar no se está ejecutando, así que no se cambió nada. Reconectando.</string>
+    <string name="system_at_replied">El módem respondió. Mira la salida de abajo.</string>
+    <string name="system_qmi_replied">Mensaje 0x%1$04X enviado. El módem respondió: %2$s.</string>
+    <string name="system_clip_label_diagnostics">Diagnóstico de bunnylock</string>
+    <string name="system_diagnostics_copied">Diagnóstico copiado al portapapeles.</string>
+    <string name="system_log_saved">Registro guardado.</string>
+    <string name="system_log_not_saved">No se pudo guardar el registro.</string>
+
+    <string name="system_shizuku_step_root">Solicitando acceso root...</string>
+    <string name="system_shizuku_step_looking">Buscando Shizuku...</string>
+    <string name="system_shizuku_step_connecting">Conectando con Shizuku. Si te lo pide, autoriza a bunnylock...</string>
+
+    <string name="system_shizuku_root_failed">Sin acceso root: %1$s</string>
+    <string name="system_shizuku_root_denied">Se denegó el acceso root.</string>
+    <string name="system_shizuku_not_installed">Shizuku tampoco está instalado. Concede root, o instala e inicia Shizuku, y vuelve a intentarlo.</string>
+    <string name="system_shizuku_not_running">Shizuku está instalado pero no se ha conectado con bunnylock, así que probablemente no se está ejecutando. Abre Shizuku para comprobarlo y vuelve a intentarlo.</string>
+    <string name="system_shizuku_failed">Shizuku tampoco funcionó: %1$s</string>
+    <string name="system_shizuku_failed_no_reason">Shizuku tampoco funcionó (sin motivo indicado).</string>
+
+    <string name="system_shizuku_lost">El servicio de Shizuku se detuvo. Vuelve a intentarlo para reiniciarlo.</string>
+    <string name="system_shizuku_too_old">Esta versión de Shizuku es demasiado antigua. Actualiza Shizuku y vuelve a intentarlo.</string>
+    <string name="system_shizuku_stopped">Shizuku se detuvo.</string>
+    <string name="system_shizuku_no_shell">Shizuku no pudo abrir una shell (%1$s).</string>
+    <string name="system_shizuku_denied_earlier">Se denegó el acceso a Shizuku anteriormente. Autoriza a bunnylock en la app de Shizuku y vuelve a intentarlo.</string>
+    <string name="system_shizuku_denied">Se denegó el acceso a Shizuku.</string>
+    <string name="system_shizuku_prompt_unanswered">No se respondió a la solicitud de permiso de Shizuku. Si nunca apareció, autoriza a bunnylock en la app de Shizuku y vuelve.</string>
+    <string name="system_shizuku_service_no_response">El servicio de Shizuku se inició pero no respondió.</string>
+    <string name="system_shizuku_service_start_timeout">El servicio de Shizuku no se inició a tiempo.</string>
+    <string name="system_shizuku_service_not_running">El servicio de Shizuku no se está ejecutando.</string>
+    <string name="system_shizuku_service_timeout">El servicio de Shizuku no respondió a tiempo.</string>
+    <string name="system_shizuku_service_died">El servicio de Shizuku se detuvo inesperadamente.</string>
+</resources>

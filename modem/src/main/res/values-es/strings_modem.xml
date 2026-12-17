@@ -1,0 +1,144 @@
+<resources>
+    <string name="modem_sentences">%1$s %2$s</string>
+    <string name="modem_couldnt">No se pudo %1$s. %2$s</string>
+
+    <string name="modem_connect_checking">Comprobando qué ofrece el módem de este teléfono...</string>
+    <string name="modem_root_denied">Se denegó el acceso root.</string>
+    <string name="modem_sim">SIM %1$d</string>
+    <string name="modem_no_mtk_port">Ningún puerto AT de MediaTek respondió. Elige uno en Herramientas.</string>
+    <string name="modem_lock_unanswered">La radio no respondió, así que puede que no admita bloqueos a través del HAL de radio de Android.</string>
+
+    <string name="modem_goal_refresh">actualizar</string>
+    <string name="modem_goal_lock_bands">bloquear las bandas %1$s</string>
+    <string name="modem_goal_unlock_bands">desbloquear las bandas %1$s</string>
+    <string name="modem_goal_net_mode">cambiar el modo de red</string>
+    <string name="modem_goal_network_off">desactivar %1$s</string>
+    <string name="modem_goal_nr_mode">cambiar el modo 5G a \"%1$s\"</string>
+    <string name="modem_goal_nr_dc_on">activar NSA (EN-DC)</string>
+    <string name="modem_goal_nr_dc_off">desactivar NSA (EN-DC)</string>
+    <string name="modem_goal_volte_on">activar VoLTE</string>
+    <string name="modem_goal_volte_off">desactivar VoLTE</string>
+    <string name="modem_goal_vowifi_on">activar VoWiFi</string>
+    <string name="modem_goal_vowifi_off">desactivar VoWiFi</string>
+    <string name="modem_goal_ca_on">activar la agregación de portadoras</string>
+    <string name="modem_goal_ca_off">desactivar la agregación de portadoras</string>
+    <string name="modem_goal_lock_cell">bloquear la celda</string>
+    <string name="modem_goal_unlock_cell">quitar el bloqueo de celda</string>
+    <string name="modem_goal_lock_plmn">bloquear la red</string>
+    <string name="modem_goal_unlock_plmn">volver a la selección automática de red</string>
+    <string name="modem_goal_unlock_all">desbloquear todo</string>
+    <string name="modem_goal_restart_radio">reiniciar la radio</string>
+    <string name="modem_goal_reattach">volver a conectar la SIM %1$d</string>
+    <string name="modem_goal_relock">volver a bloquear la SIM %1$d</string>
+    <string name="modem_goal_reboot">reiniciar el módem</string>
+    <string name="modem_goal_samsung_menu">abrir el menú de bandas de Samsung</string>
+    <string name="modem_goal_send_at">enviar el comando AT</string>
+    <string name="modem_goal_send_qmi">enviar el mensaje QMI 0x%1$04X</string>
+
+    <string name="modem_bands_locked">Bandas %1$s bloqueadas.</string>
+    <string name="modem_bands_unlocked">Bandas %1$s desbloqueadas.</string>
+    <string name="modem_net_mode_set">El modo de red ahora es \"%1$s\".</string>
+    <string name="modem_network_off">Se desactivó %1$s.</string>
+    <string name="modem_network_back_on">Se volvió a activar %1$s.</string>
+    <string name="modem_nr_mode_set">Modo 5G cambiado a \"%1$s\".</string>
+    <string name="modem_nr_dc_on">NSA (EN-DC) está activado.</string>
+    <string name="modem_nr_dc_off">NSA (EN-DC) está desactivado.</string>
+    <string name="modem_volte_on">VoLTE está activado.</string>
+    <string name="modem_volte_off">VoLTE está desactivado.</string>
+    <string name="modem_vowifi_on">VoWiFi está activado.</string>
+    <string name="modem_vowifi_off">VoWiFi está desactivado.</string>
+    <string name="modem_ca_on">La agregación de portadoras está activada.</string>
+    <string name="modem_ca_off">La agregación de portadoras está desactivada.</string>
+    <string name="modem_ca_restart_failed">El módem no se reinició, así que el cambio se aplicará tras el próximo reinicio del módem o del teléfono. %1$s</string>
+    <string name="modem_cell_locked">Celda bloqueada.</string>
+    <string name="modem_cell_unlocked">Bloqueo de celda quitado.</string>
+    <string name="modem_plmn_locked">Red bloqueada.</string>
+    <string name="modem_plmn_locked_to">La SIM %1$d está bloqueada en %2$s.</string>
+    <string name="modem_plmn_unlocked">De vuelta a la selección automática de red.</string>
+    <string name="modem_all_unlocked">Todo está desbloqueado.</string>
+    <string name="modem_radio_restarted">Radio reiniciada.</string>
+    <string name="modem_reattached">La SIM %1$d está conectada de nuevo.</string>
+    <string name="modem_relocked">La SIM %1$d eligió celda de nuevo y se volvieron a enviar sus bloqueos.</string>
+    <string name="modem_rebooting">El módem se está reiniciando.</string>
+    <string name="modem_samsung_menu_opened">Se abrió el menú de bandas de Samsung.</string>
+
+    <string name="modem_note_radio_restarted">La radio se reinició para aplicar el cambio.</string>
+    <string name="modem_note_radio_restart_failed">No se pudo reiniciar la radio. %1$s Activa y desactiva el modo avión para aplicar el cambio.</string>
+    <string name="modem_note_old_nr_bands">Si el teléfono sigue en las bandas 5G anteriores, bloquea 5G en las que necesites, %1$d como máximo. Eso sustituye al bloqueo anterior.</string>
+    <string name="modem_note_kept_lock_refused">Este teléfono mantuvo el bloqueo anterior tras desbloquear, y rechazó todas las listas de bandas completas que probó bunnylock.</string>
+    <string name="modem_note_kept_lock_renamed">Este teléfono mantuvo el bloqueo anterior tras desbloquear, así que bunnylock volvió a indicar todas las bandas.</string>
+    <string name="modem_note_nr_bands_limit">Solo admite %1$d bandas 5G a la vez, así que ahora están activadas estas: %2$s.</string>
+    <string name="modem_note_legacy_back">2G y 3G vuelven a estar activados.</string>
+    <string name="modem_note_qc_lte_off">Este módem solo cambia el bloqueo de celda LTE con la radio apagada, así que el modo avión se activó un momento.</string>
+
+    <string name="modem_lock_unconfirmed">%1$s (sin confirmar por el módem)</string>
+    <string name="modem_lock_separator">"; "</string>
+    <string name="modem_lock_channel_pci">%1$s %2$s, PCI %3$s</string>
+    <string name="modem_lock_nr_pci">ARFCN %1$d, PCI %2$d en n%3$d a %4$d kHz</string>
+    <string name="modem_lock_frequency_only">Solo frecuencia</string>
+    <string name="modem_lock_channel_frequency_only">%1$s %2$s (solo frecuencia)</string>
+    <string name="modem_lock_channel_several_pcis">%1$s %2$s, varios PCI</string>
+    <string name="modem_lock_several_pcis">Varios PCI</string>
+    <string name="modem_lock_type">Tipo de bloqueo %1$d</string>
+    <string name="modem_plmn_manual">Selección manual</string>
+
+    <string name="modem_pick_band">Elige al menos una banda.</string>
+    <string name="modem_last_network">Al menos una red tiene que seguir activada.</string>
+    <string name="modem_nr_list_too_long">Este teléfono solo admite %1$d bandas 5G en un bloqueo, así que elige %1$d o menos.</string>
+    <string name="modem_note_needs_channels">Este teléfono necesita las frecuencias visibles junto con las bandas seleccionadas, así que bunnylock las incluyó en el bloqueo.</string>
+    <string name="modem_note_bands_left_out">El RIL de este teléfono rechazó el bloqueo que incluía %1$s, así que bunnylock bloqueó las demás bandas seleccionadas.</string>
+    <string name="modem_no_gsm_1800">El RIL de este teléfono no puede indicar GSM 1800, así que no se puede bloquear 2G solo en 1800.</string>
+    <string name="modem_note_gsm_1800_left_out">El RIL de este teléfono no puede indicar GSM 1800, así que el bloqueo 2G lo deja fuera.</string>
+    <string name="modem_note_gsm_1800_off">GSM 1800 sigue desactivado mientras haya algún bloqueo: el RIL de este teléfono no puede indicarlo. Prueba \"Desbloquear todo\" para recuperarlo.</string>
+    <string name="modem_note_gsm_1800_off_needs_root">GSM 1800 está desactivado: el RIL de este teléfono no puede indicarlo, y desbloquear no lo recupera. Con root, \"Desbloquear todo\" en el backend Qualcomm QMI lo vuelve a activar.</string>
+    <string name="modem_note_gsm_1800_still_off">GSM 1800 sigue desactivado: el RIL de este teléfono no puede indicarlo. Con root, \"Desbloquear todo\" en el backend Qualcomm QMI lo vuelve a activar.</string>
+    <string name="modem_note_fell_back">Este teléfono bajó a 2G o 3G con un bloqueo solo por bandas, así que el bloqueo se rehízo con las frecuencias visibles. A partir de ahora, bunnylock lo hará así en este teléfono.</string>
+    <string name="modem_note_band_lock_ignored">Android aceptó el bloqueo de %1$s, pero el teléfono sigue en %2$s. Parece que este módem no respeta los bloqueos de bandas enviados de esta forma.</string>
+    <string name="modem_note_samsung_menu_hint">En su lugar, puede que funcione el menú de bandas de Samsung, que está en la pantalla Bandas.</string>
+    <string name="modem_needs_visible_cell">Este teléfono necesita una celda visible en las bandas %1$s seleccionadas para bloquearlas. Actualiza la lista de celdas y vuelve a intentarlo.</string>
+    <string name="modem_blind_lock_reverted">El teléfono no encontró ninguna celda en las bandas seleccionadas, así que bunnylock volvió a las bandas anteriores.</string>
+    <string name="modem_blind_lock_restore_failed">El teléfono no encontró ninguna celda en las bandas seleccionadas, y bunnylock no pudo volver a las bandas anteriores. Usa \"Desbloquear todo\" para recuperar la cobertura.</string>
+    <string name="modem_blind_lock_searching">No hay ninguna celda visible en las bandas %1$s seleccionadas, así que el teléfono tiene que buscar una. Esto puede tardar uno o dos minutos.</string>
+
+    <string name="modem_note_set_by_at">Android lo rechazó, así que bunnylock lo configuró directamente en el módem. Dura hasta que se reinicie el teléfono.</string>
+    <string name="modem_note_mode_airplane">El módem solo cambia de modo con la radio apagada, así que el modo avión se activó un momento.</string>
+    <string name="modem_note_mode_reapplied">La SIM %1$d siguió en su red anterior, así que el modo se volvió a configurar activando el modo avión un momento.</string>
+    <string name="modem_note_mode_stayed">La SIM %1$d siguió en su red anterior. Puede que el modo se aplique si activas y desactivas el modo avión.</string>
+    <string name="modem_note_mode_held_back">%1$s El modo queda configurado y se aplicará por completo cuando eso cambie.</string>
+    <string name="modem_backend_no_nr_mode">El backend %1$s no puede cambiar el modo 5G.</string>
+    <string name="modem_no_ca_control">Solo el backend MediaTek puede activar o desactivar la agregación de portadoras.</string>
+    <string name="modem_current_backend_no_nr_mode">El backend actual no puede cambiar el modo 5G.</string>
+
+    <string name="modem_enter_earfcn">Escribe primero el EARFCN de LTE.</string>
+    <string name="modem_enter_nr_arfcn">Escribe primero el NR-ARFCN.</string>
+    <string name="modem_enter_gsm_arfcn">Escribe primero el ARFCN de GSM.</string>
+    <string name="modem_enter_uarfcn">Escribe primero el UARFCN.</string>
+    <string name="modem_cell_id_range">El %1$s debe estar entre 0 y %2$d.</string>
+    <string name="modem_no_legacy_cell_lock">Solo el backend MediaTek puede bloquear celdas 2G y 3G, y solo mediante comandos AT.</string>
+    <string name="modem_note_legacy_lock_mode">El teléfono sigue prefiriendo LTE y 5G. Pon el modo de red en \"Solo 2G\" o \"Solo 3G\" para quedarte en esta celda.</string>
+    <string name="modem_qc_lte_needs_pci">El bloqueo LTE de Qualcomm necesita al menos un PCI. Indica varios para permitir un grupo de sectores.</string>
+    <string name="modem_note_mtk_one_pci">MediaTek bloquea en un solo PCI, así que solo se usó el PCI %1$d.</string>
+    <string name="modem_note_pixel_one_pci">El módem bloquea %1$s en un solo PCI, así que solo se usó el PCI %2$d.</string>
+    <string name="cell_hint_pixel_nv">Usa los ajustes propios del módem, que guardan un canal y un PCI para LTE y otro para NR. El PCI es opcional, y el módem se reinicia para aplicar el bloqueo. El bloqueo afecta a las dos SIM, así que la otra SIM puede perder la señal.</string>
+    <string name="modem_unknown_earfcn">El EARFCN %1$d no pertenece a ninguna banda LTE conocida.</string>
+    <string name="modem_unknown_nr_arfcn">El ARFCN %1$d no pertenece a ninguna banda NR conocida.</string>
+    <string name="modem_note_band_only">El RIL de este teléfono no acepta bloqueos de canal, así que solo se bloqueó la banda (%1$s).</string>
+    <string name="modem_note_cell_lock_ignored">Android aceptó el bloqueo de celda, pero el teléfono sigue en %1$s. Parece que este módem no respeta los bloqueos de frecuencia enviados de esta forma.</string>
+    <string name="modem_note_frequency_only">Bloqueado solo en la frecuencia. El HAL de radio no puede bloquear en un PCI.</string>
+
+    <string name="modem_mcc_digits">El MCC necesita 3 dígitos.</string>
+    <string name="modem_mnc_digits">El MNC necesita 2 o 3 dígitos.</string>
+
+    <string name="modem_note_reattach_radio">El módem no quiso volver a conectarse, así que en su lugar se reinició la radio de la SIM %1$d. Motivo: %2$s</string>
+    <string name="modem_note_reboot_radio">El HAL de radio no quiso reiniciar el módem, así que en su lugar se reinició la radio móvil.</string>
+
+    <string name="modem_helper_start_failed">El %1$s no pudo iniciarse.</string>
+    <string name="modem_helper_start_timed_out">El %1$s no se inició a tiempo.</string>
+    <string name="modem_helper_stopped">El %1$s se detuvo inesperadamente.</string>
+    <string name="modem_helper_not_running">El %1$s no se está ejecutando.</string>
+    <string name="modem_helper_no_answer">El %1$s no respondió a tiempo.</string>
+    <string name="modem_root_start_failed">Se denegó el acceso root o el proceso auxiliar de root no pudo iniciarse.</string>
+    <string name="modem_root_timed_out">No se concedió el acceso root a tiempo. Revisa tu gestor de root y vuelve a intentarlo.</string>
+    <string name="modem_no_su">No se encontró su. bunnylock necesita root (Magisk, KernelSU o APatch).</string>
+    <string name="modem_root_wrong_uid">El proceso auxiliar de root no se está ejecutando como root (uid %1$d).</string>
+</resources>
