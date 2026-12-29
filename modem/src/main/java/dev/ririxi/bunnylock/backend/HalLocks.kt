@@ -4,8 +4,8 @@ import dev.ririxi.bunnylock.core.Bands
 import dev.ririxi.bunnylock.core.Ran
 import dev.ririxi.bunnylock.core.intList
 import dev.ririxi.bunnylock.core.objects
-import dev.ririxi.bunnylock.data.Carriers
 import dev.ririxi.bunnylock.data.Cell
+import dev.ririxi.bunnylock.data.CellReading
 import dev.ririxi.bunnylock.data.Rat
 import dev.ririxi.bunnylock.data.RootException
 import dev.ririxi.bunnylock.modem.Chipset
@@ -420,13 +420,13 @@ internal class HalLocks(
     private fun savedChannelSpecs(): List<JSONObject> = channelSpecs(aospState = null, sim = current.sim)
 
     private suspend fun strayAfterLock(
-        cells: List<Cell>,
+        reading: CellReading,
         group: Group,
         bands: List<Int>,
     ): Int? {
-        val strayCell = strayBand(cells, group, bands)
+        val strayCell = strayBand(reading.cells, group, bands)
         if (strayCell !== null || ratOf(group) != Rat.NR) return strayCell
-        return strayBand(cells, group, bands, session.connectionCarriers(current.sim, cells, Carriers.signals(session.context, session.subId())))
+        return strayBand(reading.cells, group, bands, session.connectionCarriers(current.sim, reading))
     }
 
     fun channelBands(
@@ -582,16 +582,16 @@ internal class HalLocks(
         }
         if (blind.isNotEmpty()) {
             session.report(Text(R.string.modem_blind_lock_searching, labelsOf(blind)))
-            val cells = settling.settledCells(BLIND_LOCK_RECHECKS) { !onLteOrNr(it) || straysAfterLock(it, acceptedLocks).isNotEmpty() }
-            if (cells === null) {
+            val reading = settling.settledReading(BLIND_LOCK_RECHECKS) { !onLteOrNr(it.cells) || straysAfterLock(it, acceptedLocks).isNotEmpty() }
+            if (reading === null) {
                 session.log("Whether SIM ${current.sim} found a cell after the lock is unknown, so the lock stays.")
                 return bandsLeftOut
             }
-            if (!onLteOrNr(cells)) revertBlindLock(locks.keys, savedBefore)
-            return withBandsLeftOut(ignoredLockNote(straysAfterLock(cells, acceptedLocks)))
+            if (!onLteOrNr(reading.cells)) revertBlindLock(locks.keys, savedBefore)
+            return withBandsLeftOut(ignoredLockNote(straysAfterLock(reading, acceptedLocks)))
         }
-        val cells = settling.settledCells { straysAfterLock(it, acceptedLocks).isNotEmpty() }.orEmpty()
-        val registered = cells.filter { it.registered }
+        val reading = settling.settledReading { straysAfterLock(it, acceptedLocks).isNotEmpty() } ?: CellReading()
+        val registered = reading.cells.filter { it.registered }
         // Some Shannon RILs read a bands-only lock as "no allowed channels", so the fall to 2G/3G is detected here.
         if (lteAndNrLocks.isNotEmpty() && !quirks.needsChannels && registered.isNotEmpty() && registered.none { it.rat == Rat.LTE || it.rat == Rat.NR }) {
             if (unseen.isNotEmpty()) revertBlindLock(locks.keys, savedBefore)
@@ -599,7 +599,7 @@ internal class HalLocks(
             setChannels(bandSpecs(acceptedLocks, withChannels = true))
             return withBandsLeftOut(Text(R.string.modem_note_fell_back))
         }
-        return withBandsLeftOut(ignoredLockNote(straysAfterLock(cells, acceptedLocks)) ?: note)
+        return withBandsLeftOut(ignoredLockNote(straysAfterLock(reading, acceptedLocks)) ?: note)
     }
 
     private fun errorOf(failure: Throwable): String = session.englishMessage(failure)?.takeIf(String::isNotBlank) ?: failure.javaClass.simpleName
@@ -612,9 +612,9 @@ internal class HalLocks(
     ): Boolean = ratOf(group) == Rat.NR && current.carriers.any { it.rat == Rat.NR && it.nrCoveringBands().any { band -> band in bands } }
 
     private suspend fun straysAfterLock(
-        cells: List<Cell>,
+        reading: CellReading,
         locked: Map<Group, List<Int>>,
-    ): Map<Group, Int> = locked.mapNotNull { (group, bands) -> strayAfterLock(cells, group, bands)?.let { group to it } }.toMap()
+    ): Map<Group, Int> = locked.mapNotNull { (group, bands) -> strayAfterLock(reading, group, bands)?.let { group to it } }.toMap()
 
     // One band a Qualcomm modem doesn't know makes it refuse the whole lock, so the selection is sent again without the
     // bands newer Android versions added.
@@ -776,7 +776,7 @@ internal class HalLocks(
         }
         val heldSpecs = savedChannelSpecs()
 
-        val stray = strayChannel(settling.settledCells { strayChannel(it, heldSpecs) !== null }.orEmpty(), heldSpecs)
+        val stray = strayChannel(settling.settledReading { strayChannel(it.cells, heldSpecs) !== null }?.cells.orEmpty(), heldSpecs)
         if (stray !== null) return Text(R.string.modem_note_cell_lock_ignored, stray)
         return if (lock.pcisGiven) Text(R.string.modem_note_frequency_only) else null
     }

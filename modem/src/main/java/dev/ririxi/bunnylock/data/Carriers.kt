@@ -1,9 +1,5 @@
 package dev.ririxi.bunnylock.data
 
-import android.content.Context
-import android.telephony.CellSignalStrengthLte
-import android.telephony.CellSignalStrengthNr
-import android.telephony.TelephonyManager
 import dev.ririxi.bunnylock.core.Bands
 import org.json.JSONArray
 import org.json.JSONObject
@@ -30,26 +26,6 @@ data class Signal(
 )
 
 object Carriers {
-    fun signals(
-        context: Context,
-        subId: Int,
-    ): List<Signal> {
-        val defaultTelephony = context.getSystemService(TelephonyManager::class.java) ?: return emptyList()
-        val telephony = if (subId >= 0) defaultTelephony.createForSubscriptionId(subId) else defaultTelephony
-        val strength = runCatching { telephony.signalStrength }.getOrNull() ?: return emptyList()
-        return strength.cellSignalStrengths.mapNotNull { signal ->
-            when (signal) {
-                is CellSignalStrengthLte ->
-                    Signal(Rat.LTE, signal.rsrp.availableOrNull(), signal.rsrq.availableOrNull(), signal.rssnr.availableOrNull())
-
-                is CellSignalStrengthNr ->
-                    Signal(Rat.NR, signal.ssRsrp.availableOrNull(), signal.ssRsrq.availableOrNull(), signal.ssSinr.availableOrNull())
-
-                else -> null
-            }
-        }
-    }
-
     private fun JSONObject.intOrNull(key: String): Int? = if (has(key)) optInt(key) else null
 
     fun fromReport(report: JSONArray?): List<Carrier> {

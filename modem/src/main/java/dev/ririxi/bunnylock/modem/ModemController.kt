@@ -15,7 +15,7 @@ import dev.ririxi.bunnylock.backend.ModemSession
 import dev.ririxi.bunnylock.backend.samsung.SamsungBandMenu
 import dev.ririxi.bunnylock.backend.withReadout
 import dev.ririxi.bunnylock.backend.withStrayBands
-import dev.ririxi.bunnylock.data.Carriers
+import dev.ririxi.bunnylock.data.CellSource
 import dev.ririxi.bunnylock.data.Cells
 import dev.ririxi.bunnylock.data.Rat
 import dev.ririxi.bunnylock.data.RootException
@@ -40,17 +40,19 @@ private const val MAX_BSIC = 63
 private const val MAX_PSC = 511
 private val NET_MODE_SWITCH_CHECK = 1.seconds
 
+private val CELL_SCAN_WAIT = 4.seconds
 private val LIVE_CELL_SCAN_WAIT = 1500.milliseconds
 
 class ModemController(
     context: Context,
     private val scope: CoroutineScope,
     private val starter: HelperStarter,
+    cellSource: CellSource,
     private val onConnected: () -> Unit = {},
     private val onRefreshed: (ModemState) -> Unit = {},
     shizukuMenuLauncher: (suspend () -> Unit)? = null,
 ) {
-    private val session = ModemSession(context, ::featuresOf)
+    private val session = ModemSession(context, cellSource, ::featuresOf)
     private val context get() = session.context
     private val prefs get() = session.prefs
     private val hal = HalLocks(session, refresh = ::refreshNow)
@@ -287,7 +289,7 @@ class ModemController(
             val subscriptionId = session.subId(sim)
             val refreshedBackend = current.backend
             coroutineScope {
-                val androidCells = async { Cells.scan(context, subscriptionId) }
+                val latestReading = async { session.cellSource.latest(subscriptionId, CELL_SCAN_WAIT) }
                 val aospState = session.aospState(sim)
                 val ims = loadIms(sim)
                 val readout = backends[refreshedBackend].read(sim, aospState)
@@ -299,9 +301,9 @@ class ModemController(
                         .let { if (subscriptionId >= 0) it.createForSubscriptionId(subscriptionId) else it }
                 session.backendCells = readout.cells
                 session.backendCarriers = readout.carriers
-                val cells = Cells.merge(readout.cells, androidCells.await())
-                val signals = Carriers.signals(context, subscriptionId)
-                val carriers = session.connectionCarriers(sim, cells, signals)
+                val reading = latestReading.await()
+                val cells = Cells.merge(readout.cells, reading.cells)
+                val carriers = session.connectionCarriers(sim, reading, cells)
                 val shown =
                     readout.copy(
                         groups = if (readout.bandLocksThroughHal) withStrayBands(readout.groups, readout.lteLock, readout.nrLock, cells, carriers) else readout.groups,
@@ -317,7 +319,7 @@ class ModemController(
                         homeName = telephony.simOperatorName?.takeIf { it.isNotBlank() },
                         cells = cells,
                         carriers = carriers,
-                        signals = signals,
+                        signals = reading.signals,
                         allowedMask = readout.allowedMask ?: aospState?.takeIf { it.has("allowed") }?.optLong("allowed"),
                         gsm1800AtRisk = readout.bandLocksThroughHal && hal.gsm1800AtRisk(aospState),
                         supportedTypes = aospState?.takeIf { it.has("supportedTypes") }?.optLong("supportedTypes"),
@@ -354,13 +356,13 @@ class ModemController(
         val sim = current.sim
         val subscriptionId = session.subId(sim)
         backend.refreshLive(sim)
-        val cells = Cells.merge(session.backendCells, Cells.scan(context, subscriptionId, LIVE_CELL_SCAN_WAIT))
-        val signals = Carriers.signals(context, subscriptionId)
-        val carriers = session.connectionCarriers(sim, cells, signals)
+        val reading = session.cellSource.latest(subscriptionId, LIVE_CELL_SCAN_WAIT)
+        val cells = Cells.merge(session.backendCells, reading.cells)
+        val carriers = session.connectionCarriers(sim, reading, cells)
         if (current.refreshing || current.sim != sim) return
         session.update {
             val liveGroups = if (bandLocksThroughHal && !settling) withStrayBands(groups, lteLock, nrLock, cells, carriers) else groups
-            copy(cells = cells, carriers = carriers, signals = signals, groups = liveGroups)
+            copy(cells = cells, carriers = carriers, signals = reading.signals, groups = liveGroups)
         }
     }
 

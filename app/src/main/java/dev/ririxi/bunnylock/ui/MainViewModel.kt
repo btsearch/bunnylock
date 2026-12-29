@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ririxi.bunnylock.R
 import dev.ririxi.bunnylock.core.Bands
+import dev.ririxi.bunnylock.data.AndroidCells
 import dev.ririxi.bunnylock.data.Cell
 import dev.ririxi.bunnylock.data.LockNotifier
 import dev.ririxi.bunnylock.data.Rat
@@ -84,6 +85,7 @@ class MainViewModel(
             app,
             viewModelScope,
             RootOrShizuku(app, ::shizukuLost),
+            AndroidCells(app),
             onConnected = ::unlockIfPending,
             onRefreshed = ::refreshed,
             shizukuMenuLauncher = { SamsungBandMenu.open(app) },

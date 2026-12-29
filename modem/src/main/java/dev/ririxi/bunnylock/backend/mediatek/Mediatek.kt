@@ -44,7 +44,7 @@ object Mediatek {
         )
 
     // The other ports reach the first SIM's stack. /dev/ttyC0 does too, even when only the second slot holds a card.
-    private val SECOND_SIM_PORTS = setOf("/dev/radio/ptty2cmd1", "/dev/radio/atci2")
+    private val SECOND_SIM_PORTS = setOf("/dev/radio/ptty2cmd1", "/dev/radio/atci2", AtciSocket.SECOND_SIM_NODE)
 
     fun simOf(node: String) =
         when (node) {
@@ -118,7 +118,7 @@ object Mediatek {
      */
     fun findNode(sim: Int): String? =
         CANDIDATES.firstOrNull(::probe)
-            ?: AtciSocket.NODE.takeIf { sim == 1 && probe(it) }
+            ?: AtciSocket.NODES.firstOrNull { simOf(it) == sim && probe(it) }
             ?: rilNode(sim).takeIf { At.exists(it) }
 
     private class Epbse(

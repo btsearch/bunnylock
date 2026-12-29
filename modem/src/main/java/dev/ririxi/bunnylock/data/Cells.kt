@@ -1,26 +1,6 @@
 package dev.ririxi.bunnylock.data
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.telephony.CellIdentityGsm
-import android.telephony.CellIdentityLte
-import android.telephony.CellIdentityNr
-import android.telephony.CellIdentityWcdma
-import android.telephony.CellInfo
-import android.telephony.CellInfoGsm
-import android.telephony.CellInfoLte
-import android.telephony.CellInfoNr
-import android.telephony.CellInfoWcdma
-import android.telephony.CellSignalStrengthNr
-import android.telephony.TelephonyManager
 import dev.ririxi.bunnylock.core.Bands
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
-import kotlin.coroutines.resume
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /** Declared oldest first: the cell list relies on this order to put newer technologies on top. */
 enum class Rat { GSM, WCDMA, LTE, NR }
@@ -43,8 +23,6 @@ fun Rat.frequencyName(band: Int?): String? =
         }
     }
 
-internal fun Int.availableOrNull(): Int? = takeIf { it != CellInfo.UNAVAILABLE }
-
 data class Cell(
     val rat: Rat,
     val arfcn: Long,
@@ -54,7 +32,7 @@ data class Cell(
     val registered: Boolean,
     /** In dBm. For WCDMA and GSM it is the plain signal strength Android reports rather than an RSRP. */
     val rsrp: Int?,
-    /** "android" or "modem" (QMI report, includes the NSA SCG). */
+    /** Only for diagnostics: "modem" for a QMI report, which includes the NSA SCG, or whatever a [CellSource] calls itself. */
     val source: String,
     val note: String = "",
     /** MCC+MNC digits, e.g. "26201". Usually only known for the serving cell. */
@@ -70,184 +48,29 @@ data class Cell(
     val frequencyName get() = rat.frequencyName(band)
 }
 
-private val FRESH_SCAN_WAIT = 4.seconds
-
 // Samsung's RIL reports n14 for n28 cells.
 private val NR_RIL_MISLABELS = mapOf(14 to 28)
 
 object Cells {
-    private val callbackExecutor = Executors.newSingleThreadExecutor()
-
     // -200 dBm is below anything a modem reports, so cells without a reading come last.
     private val displayOrder =
         compareByDescending<Cell> { it.registered }
             .thenByDescending { it.rat.ordinal }
             .thenByDescending { it.rsrp ?: -200 }
 
-    suspend fun scan(
-        context: Context,
-        subId: Int,
-        freshWait: Duration = FRESH_SCAN_WAIT,
-    ): List<Cell> {
-        freshScan(context, subId, freshWait)?.let { return it }
-        // The refresh callback isn't guaranteed to arrive, so the wait is capped and an earlier list is used instead.
-        val telephony = telephonyFor(context, subId) ?: return emptyList()
-        return (lastCellInfo[subId] ?: cachedCellInfo(telephony)).mapNotNull(::toCell)
-    }
-
-    suspend fun freshScan(
-        context: Context,
-        subId: Int,
-        freshWait: Duration = FRESH_SCAN_WAIT,
-    ): List<Cell>? {
-        val telephony = telephonyFor(context, subId) ?: return null
-        val fresh = withTimeoutOrNull(freshWait) { freshCellInfo(telephony) } ?: return null
-        lastCellInfo[subId] = fresh
-        return fresh.mapNotNull(::toCell)
-    }
-
-    private fun telephonyFor(
-        context: Context,
-        subId: Int,
-    ): TelephonyManager? {
-        val defaultTelephony = context.getSystemService(TelephonyManager::class.java) ?: return null
-        return if (subId >= 0) defaultTelephony.createForSubscriptionId(subId) else defaultTelephony
-    }
-
-    private val lastCellInfo = ConcurrentHashMap<Int, List<CellInfo>>()
-
-    @SuppressLint("MissingPermission")
-    private suspend fun freshCellInfo(telephony: TelephonyManager): List<CellInfo>? =
-        suspendCancellableCoroutine { cont ->
-            try {
-                telephony.requestCellInfoUpdate(
-                    callbackExecutor,
-                    object : TelephonyManager.CellInfoCallback() {
-                        override fun onCellInfo(cellInfo: MutableList<CellInfo>) {
-                            if (cont.isActive) cont.resume(cellInfo)
-                        }
-
-                        override fun onError(
-                            errorCode: Int,
-                            detail: Throwable?,
-                        ) {
-                            if (cont.isActive) cont.resume(null)
-                        }
-                    },
-                )
-            } catch (_: SecurityException) {
-                if (cont.isActive) cont.resume(emptyList())
-            }
-        }
-
-    /** Android's cached list mixes the cells of every SIM, so it's only used when one modem is active. */
-    @SuppressLint("MissingPermission")
-    private fun cachedCellInfo(telephony: TelephonyManager): List<CellInfo> {
-        if (telephony.activeModemCount > 1) return emptyList()
-        return runCatching { telephony.allCellInfo }.getOrNull() ?: emptyList()
-    }
-
-    private fun plmnOf(
-        mcc: String?,
-        mnc: String?,
-    ) = if (mcc.isNullOrEmpty() || mnc.isNullOrEmpty()) null else mcc + mnc
-
-    private fun toCell(info: CellInfo): Cell? {
-        val cell = baseCell(info) ?: return null
-        val identity = info.cellIdentity
-        val plmn =
-            when (identity) {
-                is CellIdentityLte -> plmnOf(identity.mccString, identity.mncString)
-                is CellIdentityNr -> plmnOf(identity.mccString, identity.mncString)
-                is CellIdentityWcdma -> plmnOf(identity.mccString, identity.mncString)
-                is CellIdentityGsm -> plmnOf(identity.mccString, identity.mncString)
-                else -> null
-            }
-        return cell.copy(plmn = plmn, operator = identity.operatorAlphaLong?.toString()?.takeIf { it.isNotBlank() })
-    }
-
     // Some radio HALs report a wrong band (e.g. n1 for an n78 ARFCN), so the ARFCN table wins on disagreement.
-    internal fun lteBand(
+    fun lteBand(
         reported: IntArray,
         earfcn: Int,
     ): Int? = Bands.lteBandOf(earfcn) ?: reported.firstOrNull()
 
-    internal fun nrBand(
+    fun nrBand(
         reported: IntArray,
         arfcn: Int,
     ): Int? {
         val candidates = Bands.nrBandsOf(arfcn)
         val corrected = reported.map { band -> NR_RIL_MISLABELS[band]?.takeIf { it in candidates } ?: band }
         return corrected.firstOrNull { it in candidates } ?: candidates.firstOrNull() ?: corrected.firstOrNull()
-    }
-
-    private fun baseCell(info: CellInfo): Cell? =
-        when (info) {
-            is CellInfoLte -> lteCell(info)
-            is CellInfoNr -> nrCell(info)
-            is CellInfoWcdma -> wcdmaCell(info)
-            is CellInfoGsm -> gsmCell(info)
-            else -> null
-        }
-
-    private fun lteCell(info: CellInfoLte): Cell? {
-        val identity = info.cellIdentity
-        val earfcn = identity.earfcn
-        if (earfcn == CellInfo.UNAVAILABLE || identity.pci == CellInfo.UNAVAILABLE) return null
-        return Cell(
-            Rat.LTE,
-            earfcn.toLong(),
-            identity.pci,
-            lteBand(identity.bands, earfcn),
-            registered = info.isRegistered,
-            rsrp = info.cellSignalStrength.rsrp.availableOrNull(),
-            source = "android",
-            bandwidthKhz = identity.bandwidth.availableOrNull(),
-        )
-    }
-
-    private fun nrCell(info: CellInfoNr): Cell? {
-        val identity = info.cellIdentity as CellIdentityNr
-        val signal = info.cellSignalStrength as CellSignalStrengthNr
-        val nrarfcn = identity.nrarfcn
-        if (nrarfcn == CellInfo.UNAVAILABLE || identity.pci == CellInfo.UNAVAILABLE) return null
-        return Cell(
-            Rat.NR,
-            nrarfcn.toLong(),
-            identity.pci,
-            nrBand(identity.bands, nrarfcn),
-            registered = info.isRegistered,
-            rsrp = signal.ssRsrp.availableOrNull(),
-            source = "android",
-        )
-    }
-
-    private fun wcdmaCell(info: CellInfoWcdma): Cell? {
-        val identity = info.cellIdentity
-        if (identity.uarfcn == CellInfo.UNAVAILABLE) return null
-        return Cell(
-            Rat.WCDMA,
-            identity.uarfcn.toLong(),
-            pci = identity.psc.availableOrNull() ?: -1,
-            band = Bands.wcdmaBandsAt(identity.uarfcn).firstOrNull(),
-            registered = info.isRegistered,
-            rsrp = info.cellSignalStrength.dbm.availableOrNull(),
-            source = "android",
-        )
-    }
-
-    private fun gsmCell(info: CellInfoGsm): Cell? {
-        val identity = info.cellIdentity
-        if (identity.arfcn == CellInfo.UNAVAILABLE) return null
-        return Cell(
-            Rat.GSM,
-            identity.arfcn.toLong(),
-            pci = identity.bsic.availableOrNull() ?: -1,
-            band = Bands.gsmBandsAt(identity.arfcn).singleOrNull(),
-            registered = info.isRegistered,
-            rsrp = info.cellSignalStrength.dbm.availableOrNull(),
-            source = "android",
-        )
     }
 
     /**

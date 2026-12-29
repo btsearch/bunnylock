@@ -4,6 +4,8 @@ The library handling modem stuff for bunnylock. It does band, cell and PLMN lock
 
 It doesn't care how you get root. Hand it a helper started with `RootClient` (su), or with your own Shizuku setup. bunnylock's `ShizukuClient` is a good starting point.
 
+It doesn't read Android's cell list either. Hand it a `CellSource`, and bunnylock's `AndroidCells` is a good starting point there too.
+
 ## Setup
 
 Copy the folder in, add `include(":modem")` to `settings.gradle.kts`, and add `implementation(project(":modem"))` to your app. You'll also need `com.android.library` and `kotlinx-coroutines-android` in your version catalog.
@@ -14,7 +16,7 @@ Two things the module can't do for you:
   ```kotlin
   android { packaging { jniLibs.useLegacyPackaging = true } }
   ```
-- Ask for `READ_PHONE_STATE` and `ACCESS_FINE_LOCATION` at runtime.
+- Ask for `READ_PHONE_STATE` at runtime, plus whatever your `CellSource` needs. `AndroidCells` needs `ACCESS_FINE_LOCATION`, which your own manifest has to declare.
 
 ## Usage
 
@@ -23,7 +25,7 @@ val modem = ModemController(context, scope, starter = { showStep ->
     showStep("Asking for root access...")
     val client = RootClient(context)
     StartedHelper(client, client.start(), Access.ROOT)
-})
+}, cellSource = AndroidCells(context))
 
 modem.connect()
 modem.state.collect { /* it.groups, it.lteLock, ... */ }
@@ -35,6 +37,15 @@ modem.refreshNow()
 Actions don't refresh the state on their own, so call `refreshNow()` after them.
 
 `lockBands` also takes a map, such as `mapOf(Group.LTE to listOf(3), Group.NR to listOf(78))`, and sends it as one request so the phone only moves once. Only backends where `locksBandsTogether` is true take it, and every list has to leave some bands out. Breaking either rule throws `IllegalStateException` or `IllegalArgumentException` instead of `ModemException`.
+
+### Your own cells
+
+`CellSource` has two calls, both per subscription id:
+
+- `latest` is for showing cells. It may return an older reading.
+- `fresh` is for checking a lock, so its reading has to be taken after the call. Return null when none came or nothing is known yet, not an empty reading.
+
+A `CellReading` holds cells, signals and, if you have them, the serving `carriers`. With `carriers` set, the module shows and checks those instead of building its own list. A carrier's channel, PCI and band can be null, so leave out what you only guessed. Leave out cells without a channel, since `Cell` needs one.
 
 The module keeps its state in the `bunnylock` shared prefs, including the radio HAL locks it holds. Don't wipe that file.
 

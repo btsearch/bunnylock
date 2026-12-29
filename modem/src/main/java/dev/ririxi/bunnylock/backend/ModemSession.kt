@@ -7,11 +7,12 @@ import android.telephony.SubscriptionManager
 import dev.ririxi.bunnylock.data.Carrier
 import dev.ririxi.bunnylock.data.Carriers
 import dev.ririxi.bunnylock.data.Cell
+import dev.ririxi.bunnylock.data.CellReading
+import dev.ririxi.bunnylock.data.CellSource
 import dev.ririxi.bunnylock.data.PrivilegedClient
 import dev.ririxi.bunnylock.data.Rat
 import dev.ririxi.bunnylock.data.RootClient
 import dev.ririxi.bunnylock.data.RootException
-import dev.ririxi.bunnylock.data.Signal
 import dev.ririxi.bunnylock.modem.BackendFeatures
 import dev.ririxi.bunnylock.modem.ModemException
 import dev.ririxi.bunnylock.modem.ModemState
@@ -41,6 +42,7 @@ private const val MAX_LOG_LINES = 80
 
 internal class ModemSession(
     context: Context,
+    val cellSource: CellSource,
     private val featuresOf: (ModemState) -> BackendFeatures,
 ) {
     val context: Context = context.applicationContext
@@ -152,9 +154,10 @@ internal class ModemSession(
 
     suspend fun connectionCarriers(
         sim: Int,
-        cells: List<Cell>,
-        signals: List<Signal>,
+        reading: CellReading,
+        cells: List<Cell> = reading.cells,
     ): List<Carrier> {
+        reading.carriers?.let { return it }
         physicalChannelReport = runSuspendCatching { call("aosp.carriers", sim = sim).optJSONArray("carriers") }.getOrNull()
         val reported = Carriers.fromReport(physicalChannelReport)
         val carriers =
@@ -165,6 +168,6 @@ internal class ModemSession(
                 val identified = android.isNotEmpty() && android.all { it.arfcn !== null || it.pci !== null }
                 if (identified || modem.isEmpty()) android else modem
             }
-        return Carriers.complete(carriers, cells, signals)
+        return Carriers.complete(carriers, cells, reading.signals)
     }
 }

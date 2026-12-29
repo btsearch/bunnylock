@@ -1,10 +1,13 @@
 package dev.ririxi.bunnylock.backend
 
-import dev.ririxi.bunnylock.data.Cell
-import dev.ririxi.bunnylock.data.Cells
+import dev.ririxi.bunnylock.data.CellReading
 import dev.ririxi.bunnylock.modem.runSuspendCatching
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -26,23 +29,23 @@ internal class HalSettling(
         waitStopped.value = true
     }
 
-    suspend fun settledCells(
+    suspend fun settledReading(
         rechecks: Int = HAL_LOCK_RECHECKS,
-        hasStray: suspend (List<Cell>) -> Boolean,
-    ): List<Cell>? {
+        hasStray: suspend (CellReading) -> Boolean,
+    ): CellReading? {
         waitStopped.value = false
         session.update { copy(settling = true) }
         try {
-            val cells = settledCellsAfterRestart(rechecks, hasStray)
+            val reading = settledReadingAfterRestart(rechecks, hasStray)
             when {
                 waitStopped.value -> {
                     session.log("Waiting for SIM ${current.sim} after the lock was stopped, so the lock stays unchecked.")
                     return null
                 }
 
-                cells === null -> session.log("SIM ${current.sim} sent no new cell list after the lock.")
+                reading === null -> session.log("SIM ${current.sim} sent no new cell list after the lock.")
             }
-            return cells
+            return reading
         } finally {
             session.update { copy(settling = false) }
         }
@@ -50,37 +53,41 @@ internal class HalSettling(
 
     private suspend fun stoppedDuring(wait: Duration): Boolean = withTimeoutOrNull(wait) { waitStopped.first { it } } !== null
 
-    private suspend fun settledCellsAfterRestart(
+    // A source may take long to answer, so stopping ends that wait too.
+    private suspend fun freshReading(): CellReading? =
+        merge(flow<CellReading?> { emit(session.cellSource.fresh(session.subId())) }, waitStopped.filter { it }.map { null }).first()
+
+    private suspend fun settledReadingAfterRestart(
         rechecks: Int,
-        hasStray: suspend (List<Cell>) -> Boolean,
-    ): List<Cell>? {
-        val cells = scanUntilSettled(if (movesOnlyAfterRestart()) HAL_LOCK_RECHECKS else rechecks, hasStray)
-        if (waitStopped.value || !movesOnlyAfterRestart() || (cells !== null && !hasStray(cells))) return cells
+        hasStray: suspend (CellReading) -> Boolean,
+    ): CellReading? {
+        val reading = scanUntilSettled(if (movesOnlyAfterRestart()) HAL_LOCK_RECHECKS else rechecks, hasStray)
+        if (waitStopped.value || !movesOnlyAfterRestart() || (reading !== null && !hasStray(reading))) return reading
         session.log("The phone didn't move to the locked bands, so SIM ${current.sim}'s radio is restarted to make it move.")
         runSuspendCatching { session.restartSimRadio() }
-        return scanUntilSettled(rechecks, hasStray) ?: cells
+        return scanUntilSettled(rechecks, hasStray) ?: reading
     }
 
     // A modem that follows a HAL lock leaves the old cell within seconds, so the wait only grows while hasStray still finds one.
     private suspend fun scanUntilSettled(
         rechecks: Int,
-        hasStray: suspend (List<Cell>) -> Boolean,
-    ): List<Cell>? {
+        hasStray: suspend (CellReading) -> Boolean,
+    ): CellReading? {
         if (stoppedDuring(HAL_LOCK_SETTLE)) return null
-        var cells = Cells.freshScan(session.context, session.subId())
-        var missedScans = if (cells === null) 1 else 0
+        var reading = freshReading()
+        var missedScans = if (reading === null) 1 else 0
         repeat(rechecks) {
-            if (cells !== null && !hasStray(cells)) return cells
-            if (missedScans == MAX_MISSED_SCANS) return cells
+            if (reading !== null && !hasStray(reading)) return reading
+            if (missedScans == MAX_MISSED_SCANS) return reading
             if (stoppedDuring(HAL_LOCK_RECHECK)) return null
-            val scanned = Cells.freshScan(session.context, session.subId())
+            val scanned = freshReading()
             if (scanned === null) {
                 missedScans++
             } else {
                 missedScans = 0
-                cells = scanned
+                reading = scanned
             }
         }
-        return cells
+        return reading
     }
 }

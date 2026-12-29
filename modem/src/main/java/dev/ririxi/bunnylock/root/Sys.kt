@@ -1,6 +1,7 @@
 package dev.ririxi.bunnylock.root
 
 import java.io.ByteArrayOutputStream
+import java.lang.reflect.InvocationTargetException
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
@@ -13,6 +14,17 @@ object Sys {
         runCatching {
             Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, key) as String
         }.getOrDefault("")
+
+    fun setProp(
+        key: String,
+        value: String,
+    ) {
+        try {
+            Class.forName("android.os.SystemProperties").getMethod("set", String::class.java, String::class.java).invoke(null, key, value)
+        } catch (e: InvocationTargetException) {
+            throw e.targetException
+        }
+    }
 
     fun sh(command: String): String {
         val process = ProcessBuilder("/system/bin/sh", "-c", command).redirectErrorStream(true).start()

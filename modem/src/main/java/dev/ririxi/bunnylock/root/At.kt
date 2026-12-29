@@ -15,7 +15,7 @@ object At {
 
     fun exists(node: String) =
         when {
-            node == AtciSocket.NODE -> AtciSocket.available()
+            node in AtciSocket.NODES -> AtciSocket.available(node)
             node.startsWith(OemHook.PREFIX) -> OemHook.available()
             else -> File(node).exists()
         }
@@ -25,7 +25,7 @@ object At {
         command: String,
         timeoutMs: Int = DEFAULT_TIMEOUT_MS,
     ): String {
-        if (node == AtciSocket.NODE) return cleanReply(AtciSocket.send(command, timeoutMs), command, node)
+        if (node in AtciSocket.NODES) return cleanReply(AtciSocket.send(node, command, timeoutMs), command, node)
         val throughRil = node.startsWith(OemHook.PREFIX)
         if (throughRil || node.startsWith(OemHook.RAW_PREFIX)) {
             // A reply through the RIL takes longer than one from a tty, so short timeouts are raised.
