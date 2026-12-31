@@ -68,7 +68,7 @@ internal class PixelBackend(
         val pixelState = session.call("pixel.state", STATE_TIMEOUT, sim = sim)
         val specs = hal.channelSpecs(aospState, sim)
         val lteBands = if (pixelState.optBoolean("lteLocked")) pixelState.intList("lte") else null
-        val nrBands = if (pixelState.optBoolean("nrSwitch")) pixelState.intList("nr") else null
+        val nrBands = if (pixelState.optBoolean("nrSwitch")) pixelState.intList("nr")?.ifEmpty { null } else null
         val fixedCells = pixelState.optJSONObject("cellLock")?.let(FixedCells::from)
         val nvMissing = pixelState.has("cellLockMissing")
         readProblems =
@@ -86,7 +86,7 @@ internal class PixelBackend(
             groups =
                 listOf(
                     bandGroupState(Group.LTE, supportedBands = null, currentBands = lteBands),
-                    bandGroupState(Group.NR, supportedBands = null, currentBands = nrBands),
+                    bandGroupState(Group.NR, supportedBands = Pixel.NR_BANDS, currentBands = nrBands),
                 ),
             nrMode = NR_MODE_VALUES.entries.firstOrNull { it.value == pixelState.optString("nrMode") }?.key,
             lteLock = lteLock,

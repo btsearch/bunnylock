@@ -19,6 +19,10 @@ import org.json.JSONObject
 object Pixel {
     const val NODE = "/dev/umts_router"
 
+    // Every 5G band Google lists for a Tensor Pixel. Bands.NR doesn't fit in the modem's list, which has 35 slots on a Pixel 6a.
+    val NR_BANDS =
+        listOf(1, 2, 3, 5, 7, 8, 12, 13, 14, 20, 25, 26, 28, 29, 30, 38, 40, 41, 48, 66, 70, 71, 75, 76, 77, 78, 79, 257, 258, 260, 261)
+
     // Each SIM has its own 5G band list, but this switch looks shared.
     private const val NR_ENABLE = "!NRRRC.SIM_BASED_BAND_LIST_SUPPORT"
 
@@ -200,7 +204,7 @@ object Pixel {
     private fun nrSlots(sim: Int): List<Int> =
         getNv(nrListItem(sim)).toSortedMap().values.map { hexBytes -> if (hexBytes.length < 4) 0 else Reader(hexBytes.unhex()).u16() }
 
-    private fun nrLimited(slots: List<Int>) = slots.any { it != 0 } && !slots.containsAll(Bands.NR)
+    private fun nrLimited(slots: List<Int>) = slots.any { it != 0 } && !slots.containsAll(NR_BANDS)
 
     private fun requireRoom(
         sim: Int,
@@ -222,9 +226,16 @@ object Pixel {
         }
     }
 
-    // An empty list unlocks this SIM. While the switch is on, a SIM that isn't locked gets a list of every band, so it stays
-    // free whether the modem reads an empty list as no limit or as no bands. The switch goes on last when locking, and
-    // everything is checked to fit first, so a write that stops halfway is less likely to leave a SIM held to a half-written list.
+    private fun allowEveryNrBand(
+        sim: Int,
+        slots: List<Int>,
+    ) {
+        requireRoom(sim, slots, NR_BANDS)
+        writeNrList(sim, slots, NR_BANDS)
+    }
+
+    // While the switch is on, an unlocked SIM gets every Pixel band, because the modem may read an empty list as no bands.
+    // Sizes are checked first and the switch goes on last, so a failed write is less likely to leave a SIM held to half a list.
     fun setNr(
         sim: Int,
         bands: List<Int>,
@@ -237,14 +248,12 @@ object Pixel {
             } catch (_: MissingNvItem) {
                 null
             }
-        requireRoom(sim, slots, bands)
-        requireRoom(sim, slots, Bands.NR)
-        otherSlots?.let { requireRoom(otherSim, it, Bands.NR) }
         val otherLocked = otherSlots !== null && nvFlag(NR_ENABLE) && nrLimited(otherSlots)
         if (bands.isEmpty()) {
-            if (otherLocked) writeNrList(sim, slots, Bands.NR) else setNv(NR_ENABLE, 0, byteArrayOf(0))
+            if (otherLocked) allowEveryNrBand(sim, slots) else setNv(NR_ENABLE, 0, byteArrayOf(0))
         } else {
-            if (otherSlots !== null && !otherLocked) writeNrList(otherSim, otherSlots, Bands.NR)
+            requireRoom(sim, slots, bands)
+            if (otherSlots !== null && !otherLocked) allowEveryNrBand(otherSim, otherSlots)
             writeNrList(sim, slots, bands)
             setNv(NR_ENABLE, 0, byteArrayOf(1))
         }
