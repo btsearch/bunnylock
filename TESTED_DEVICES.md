@@ -74,6 +74,7 @@ Without root, bunnylock runs through Shizuku. Some MediaTek phones allow AT comm
 | Xiaomi POCO X3 PRO            |   16    | Root    | Qualcomm QMI      |  ✅  |  ✅   | ✅  | ✅  | Custom ROM                                                                                                |
 | Xiaomi POCO X6 5G             |   16    | Shizuku | Android radio HAL |  ✅  |  ✅   | ✅  | ❌  |                                                                                                           |
 | Xiaomi POCO X7 PRO            |   16    | Shizuku | MediaTek AT       |  ✅  |  ✅   | ✅  | ❌  | Modem throws "GENERAL_FAILURE" on Channel Lock cmd. Radio HAL has working ARFCN and it's used as fallback |
+| Xiaomi Redmi 13C 5G           |   15    | Root    | MediaTek AT       |  ✅  |  ✅   | ✅  | ✅  | Stock ROM                                                                                                 |
 
 ## Reporting a device
 
