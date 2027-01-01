@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unisoc_reply_unreadable">لم يرجع المودم نطاقاته لـ %1$s. وكان رده: %2$s</string>
+    <string name="unisoc_bands_unsettable">قفل النطاقات في هذا المودم لا يستطيع شمول %1$s.</string>
+    <string name="unisoc_bands_kept">قبل المودم النطاقات الجديدة لكنه ما زال يستعمل نطاقاته القديمة بعد إعادة تشغيل الراديو.</string>
+</resources>
